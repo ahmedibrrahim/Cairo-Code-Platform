@@ -9,3 +9,5 @@ config.log
 config.status
 configure
                 
+.DS_Store
+blocklyduino/.DS_Store
