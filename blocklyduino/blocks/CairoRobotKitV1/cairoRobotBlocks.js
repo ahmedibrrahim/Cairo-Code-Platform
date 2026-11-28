@@ -1,5 +1,18 @@
 'use strict';
 
+// Block colours for the Cairo Robot Kit. Keep these in sync with the category
+// colours in blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.json
+var CAIRO_COLOURS = {
+    motors:  '#00968B',
+    servo:   '#0B93AE',
+    leds:    '#E5672C',
+    sensors: '#3D7BE0',
+    time:    '#7B5BD1',
+    display: '#C94A87',
+    serial:  '#5A6C7D'
+};
+
+
 // 1. Tell Blockly where images are
 var cairoMediaFolder = "./blocklyduino/blocks/cairo/";
 
@@ -25,7 +38,7 @@ Blockly.Blocks['cairo_move_motor'] = {
             .appendField("%");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(230); // You can pick a specific color for Cairo blocks
+        this.setColour(CAIRO_COLOURS.motors); // You can pick a specific color for Cairo blocks
         this.setTooltip("Moves the specified DC motor on the Cairo Robot Kit.");
     }
 };
@@ -43,7 +56,7 @@ Blockly.Blocks['cairo_stop_motor'] = {
             ]), "MOTOR_NUM");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(230);
+        this.setColour(CAIRO_COLOURS.motors);
         this.setTooltip("Stops the specified DC motor on the Cairo Robot Kit.");
     }
 };
@@ -61,7 +74,7 @@ Blockly.Blocks['cairo_servo_rotate'] = {
             .appendField("degrees");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(100);
+        this.setColour(CAIRO_COLOURS.servo);
     }
 };
 
@@ -76,7 +89,7 @@ Blockly.Blocks['cairo_onboard_led'] = {
             ]), "STATE");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(65);
+        this.setColour(CAIRO_COLOURS.leds);
     }
 };
 
@@ -107,7 +120,7 @@ Blockly.Blocks['cairo_led_module'] = {
             .appendField("%");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(65);
+        this.setColour(CAIRO_COLOURS.leds);
     }
 };
 
@@ -128,7 +141,7 @@ Blockly.Blocks['cairo_ultrasonic_get'] = {
                 ["inch", "INCH"]
             ]), "UNIT");
         this.setOutput(true, ["Number", "int", "float", "Decimal"]);
-        this.setColour(190);
+        this.setColour(CAIRO_COLOURS.sensors);
         this.setTooltip("Returns the distance from the ultrasonic sensor.");
     }
 };
@@ -150,7 +163,7 @@ Blockly.Blocks['cairo_ldr_get'] = {
                 ["Lux", "LUX"]
             ]), "MODE");
         this.setOutput(true, ["Number", "int", "float"]);
-        this.setColour(190);
+        this.setColour(CAIRO_COLOURS.sensors);
         this.setTooltip("Returns the light intensity from the LDR sensor.");
     }
 };
@@ -164,12 +177,12 @@ Blockly.Blocks['delay_function'] = {
             .appendField("milliseconds")
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(65);
+        this.setColour(CAIRO_COLOURS.time);
     }
 };
 
 // ------------------------------------------------ Touch Display Blocks (TFT_eSPI) ------------------------------------------------
-const DISPLAY_BLOCK_COLOUR = 210;
+const DISPLAY_BLOCK_COLOUR = CAIRO_COLOURS.display;
 
 // 1. Background Fill with Visual Color Picker
 Blockly.Blocks['set_background_fill'] = {
@@ -331,7 +344,7 @@ Blockly.Blocks['cairo_serial_print'] = {
             .appendField("Serial Print");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(160); // Using a different color to distinguish from LEDs
+        this.setColour(CAIRO_COLOURS.serial); // Using a different color to distinguish from LEDs
         this.setTooltip("Displays a value in the Serial Monitor window.");
     }
 };
@@ -344,7 +357,7 @@ Blockly.Blocks['cairo_serial_println'] = {
             .appendField("Serial Print Line");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(160); // Using a different color to distinguish from LEDs
+        this.setColour(CAIRO_COLOURS.serial); // Using a different color to distinguish from LEDs
         this.setTooltip("Displays a value in the Serial Monitor window followed with a new line.");
     }
 };
