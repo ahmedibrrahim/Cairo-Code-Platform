@@ -745,53 +745,78 @@ textarea {
     background-color: var(--c-ink-3);
 }
 
-/* Read-only / edit switch that lives on the separator */
-#separator .switch {
-    width: 12px;
-    height: 38px;
+/* Read-only / Editing switch.
+   One pill that holds BOTH the switch and its state text, so they can never be
+   far apart. It sits in the top corner of the code panel, next to the copy
+   button, and is only shown while the code panel is open (it follows the copy
+   button, which the existing code shows/hides depending on the panel width).
+   Switch off = read-only, switch on = editing. */
+#separator {
+    padding-top: 0;
+}
+
+#editorReadOnlyToggle {
+    display: none;
+    position: fixed;
+    top: 130px;
+    right: 60px;
+    z-index: 40;
+    box-sizing: border-box;
+    width: auto;
+    height: 34px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px 0 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .1);
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s ease;
+}
+
+body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
+    display: flex;
+}
+
+#editorReadOnlyToggle:hover {
+    background: rgba(255, 255, 255, .18);
+}
+
+#editorReadOnlyToggle .slider {
+    position: relative;
+    inset: auto;
     flex: none;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background-color: #4C7B7F;
 }
 
-#separator .slider {
-    background-color: #416D70;
-    border-radius: 8px;
-}
-
-#separator .slider::before {
-    width: 8px;
-    height: 8px;
+#editorReadOnlyToggle .slider::before {
+    width: 14px;
+    height: 14px;
     top: 3px;
-    left: 2px;
+    left: 3px;
     border-radius: 50%;
     background-color: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
 }
 
-#separator .switch input:checked+.slider {
-    background-color: var(--c-brand);
+#editorReadOnlyToggle input:checked+.slider {
+    background-color: #F5A524;
 }
 
-#separator .switch input:checked+.slider::before {
-    transform: translateY(24px);
+#editorReadOnlyToggle input:checked+.slider::before {
+    transform: translateX(16px);
 }
 
-#separator .switch input:focus-visible+.slider {
-    box-shadow: 0 0 0 2px var(--c-brand-100);
+#editorReadOnlyToggle input:focus-visible+.slider {
+    box-shadow: 0 0 0 3px rgba(79, 224, 211, .45);
 }
 
-/* Mode badge: says clearly whether the code can be typed into.
-   It follows the switch on the separator (switch off = read-only). It sits
-   inside the code panel, so it is hidden automatically while the panel is
-   collapsed. */
-#content_code::before {
+#editorReadOnlyToggle::after {
     content: "Read-only";
-    position: absolute;
-    top: 14px;
-    right: 62px;
-    z-index: 30;
-    padding: 6px 12px 6px 26px;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, .1);
-    background-image: radial-gradient(circle at 13px 50%, #4FE0D3 0 4px, transparent 5px);
+    min-width: 66px;
     color: #D5EFEC;
     font-family: var(--font-ui);
     font-size: 11.5px;
@@ -799,12 +824,10 @@ textarea {
     letter-spacing: .06em;
     text-transform: uppercase;
     white-space: nowrap;
-    pointer-events: none;
 }
 
-#wrapper_up:has(#separator input:checked) #content_code::before {
+#editorReadOnlyToggle:has(input:checked)::after {
     content: "Editing";
-    background-image: radial-gradient(circle at 13px 50%, #FFB547 0 4px, transparent 5px);
     color: #FFE3B8;
 }
 
