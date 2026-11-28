@@ -6,13 +6,13 @@ var toolbox_cairo_robot_kit_v1 = {
         "toolboxitemid": "CairoRobotCategoryItems",
         "level": "1",
         "levels": "1,2,3",
-        "categorystyle": "arduino_category",
+        "colour": "#00968B",
         "cssConfig": { "icon": "customIcon fas fa-microchip" },
         "contents": [{
                 "kind": "category",
                 "name": "%{BKY_CAT_DC_MOTORS_CONTROL}",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#00968B",
                 "contents": [
                     { "kind": "block", "type": "cairo_move_motor" },
                     { "kind": "block", "type": "cairo_stop_motor" }
@@ -22,7 +22,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "Servo Motor",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#0B93AE",
                 "contents": [
                     { "kind": "block", "type": "cairo_servo_rotate" }
                 ]
@@ -31,7 +31,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "LEDs",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#E5672C",
                 "contents": [
                     { "kind": "block", "type": "cairo_led_module" },
                     { "kind": "block", "type": "cairo_onboard_led" }
@@ -41,7 +41,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "Ultrasonic Sensor",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#3D7BE0",
                 "contents": [{
                     "kind": "block",
                     "type": "cairo_ultrasonic_get"
@@ -51,7 +51,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "LDR Sensor",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#3D7BE0",
                 "contents": [{
                     "kind": "block",
                     "type": "cairo_ldr_get"
@@ -61,7 +61,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "Time Control",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#7B5BD1",
                 "contents": [{
                     "kind": "block",
                     "type": "delay_function"
@@ -71,7 +71,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "Touch Display",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#C94A87",
                 "contents": [
                     { "kind": "block", "type": "set_background_fill" },
                     { "kind": "block", "type": "update_background_fill" },
@@ -88,7 +88,7 @@ var toolbox_cairo_robot_kit_v1 = {
                 "kind": "category",
                 "name": "Serial Monitor",
                 "level": "2",
-                "categorystyle": "arduino_category",
+                "colour": "#5A6C7D",
                 "contents": [
                     { "kind": "block", "type": "cairo_serial_print" },
                     { "kind": "block", "type": "cairo_serial_println" }

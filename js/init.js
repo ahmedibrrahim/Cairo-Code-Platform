@@ -63,7 +63,7 @@ Code.init = function() {
     }
 
     var match = location.search.match(/renderer=([^&]+)/);
-    var renderer = match ? match[1] : 'geras';
+    var renderer = match ? match[1] : 'zelos';
     document.forms.options.elements.renderer.value = renderer;
     Code.workspace = Blockly.inject('content_blocks', {
         comments: true,
