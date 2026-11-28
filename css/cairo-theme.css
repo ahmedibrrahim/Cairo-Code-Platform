@@ -1,0 +1,1290 @@
+/**
+ * Cairo Coding Playground — UI theme
+ * Make Some Stuff (makesomestuff.org)
+ *
+ * VISUAL ONLY. This file is loaded last and overrides the look of the older
+ * stylesheets. It does not change any behaviour. To go back to the original
+ * look, remove the <link> to this file in index.html.
+ *
+ * Design tokens live in :root. A dark mode can be added later by overriding
+ * these same variables inside  :root[data-theme="dark"] { ... }
+ */
+
+/* ------------------------------------------------------------------ */
+/* 1. Fonts (self-hosted, work offline)                                */
+/* ------------------------------------------------------------------ */
+
+@font-face {
+    font-family: 'Inter Variable';
+    src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Space Grotesk Variable';
+    src: url('./fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono Variable';
+    src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Design tokens                                                    */
+/* ------------------------------------------------------------------ */
+
+:root {
+    /* Brand */
+    --c-brand: #00A99D;
+    --c-brand-600: #008F85;
+    --c-brand-700: #007A72;
+    --c-brand-100: #D5F1EE;
+    --c-brand-50: #EBF8F7;
+
+    /* Deep teal "ink" used for the header, console and code panel */
+    --c-ink: #08282B;
+    --c-ink-2: #0C3A3E;
+    --c-ink-3: #12504F;
+
+    /* Accent: warm coral, the complement of teal. Used for the main action. */
+    --c-accent: #FF6A3D;
+    --c-accent-600: #EA5528;
+    --c-accent-100: #FFE6DD;
+
+    /* Neutrals */
+    --c-bg: #F3F8F8;
+    --c-surface: #FFFFFF;
+    --c-border: #DAE6E5;
+    --c-border-strong: #C3D6D5;
+    --c-text: #10292B;
+    --c-muted: #5A7274;
+
+    /* Status */
+    --c-danger: #D92D20;
+    --c-danger-100: #FDECEA;
+
+    /* Shape & depth */
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(8, 40, 43, .08);
+    --shadow-md: 0 8px 24px rgba(8, 40, 43, .12);
+    --shadow-lg: 0 20px 50px rgba(8, 40, 43, .22);
+
+    /* Type */
+    --font-ui: 'Inter Variable', 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+    --font-display: 'Space Grotesk Variable', 'Inter Variable', 'Segoe UI', Tahoma, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Header art: a subtle 8-point star lattice (a nod to Cairo's geometric patterns) */
+    --pattern-star: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'><g fill='none' stroke='%2300A99D' stroke-opacity='.16' stroke-width='1'><path d='M11 11H33V33H11Z'/><path d='M22 3L41 22L22 41L3 22Z'/></g></svg>");
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Page foundation                                                  */
+/* ------------------------------------------------------------------ */
+
+html,
+body {
+    background: var(--c-bg);
+}
+
+body {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--c-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+#globalTable {
+    border-spacing: 0;
+}
+
+#globalTable td {
+    padding: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Header (logo, title, interactive help line)                      */
+/* ------------------------------------------------------------------ */
+
+#optionsTop {
+    height: 62px;
+}
+
+#optionsTop td {
+    background:
+        radial-gradient(520px 120px at 8% 0%, rgba(0, 169, 157, .28), transparent 70%),
+        var(--pattern-star),
+        linear-gradient(120deg, var(--c-ink) 0%, var(--c-ink-2) 100%);
+    background-size: auto, 44px 44px, auto;
+    vertical-align: middle;
+}
+
+#optionsTopTitle {
+    width: auto;
+    padding-left: 18px !important;
+}
+
+#optionsTopTitle img {
+    width: 40px !important;
+    height: 40px;
+    border-radius: 12px;
+    margin-right: 12px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .14);
+}
+
+.TitleText,
+#appName {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #fff;
+}
+
+#optionsTopInteractiveHelp {
+    padding-right: 64px !important;
+    text-align: right;
+}
+
+#content_hoverButton {
+    display: inline-block;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, .88);
+    background: rgba(255, 255, 255, .08);
+}
+
+#content_hoverButton:empty {
+    display: none;
+}
+
+/* Settings gear (top-right) */
+#lateral-panel-setup-label {
+    top: 12px;
+    width: 38px;
+    height: 38px;
+    margin-right: 14px;
+    border-radius: var(--r-sm);
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+    box-shadow: none;
+    font-size: 1.15em;
+    transition: background .2s ease, transform .35s ease;
+}
+
+#lateral-panel-setup-label:hover {
+    background: rgba(255, 255, 255, .2);
+    transform: rotate(45deg);
+}
+
+#lateral-panel-setup-label #setup_side_span {
+    display: grid;
+    place-items: center;
+    height: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Toolbar                                                          */
+/* ------------------------------------------------------------------ */
+
+#functionsIcons {
+    height: 56px;
+}
+
+#functionsIcons td {
+    background: var(--c-surface);
+    border-bottom: 1px solid var(--c-border);
+    box-shadow: 0 6px 16px -10px rgba(8, 40, 43, .25);
+    position: relative;
+    z-index: 3;
+}
+
+.cairo-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    min-height: 56px;
+}
+
+/* Base button look, used everywhere (toolbar, menus, side panel) */
+.iconButtons,
+.iconButtonsClicked {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--c-ink-3);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+
+.iconButtons:hover,
+.iconButtonsClicked:hover {
+    background: var(--c-brand-50);
+    color: var(--c-brand-700);
+    transition: background .15s ease, color .15s ease;
+}
+
+.iconButtons:active {
+    background: var(--c-brand-100);
+    transform: translateY(1px);
+}
+
+.iconButtons:focus-visible,
+.iconButtonsClicked:focus-visible {
+    outline: 2px solid var(--c-brand);
+    outline-offset: 2px;
+}
+
+.iconButtons:disabled {
+    background: transparent;
+    color: var(--c-border-strong);
+    cursor: not-allowed;
+}
+
+/* Toggled state (full screen / help) */
+.iconButtonsClicked {
+    background: var(--c-brand-100);
+    color: var(--c-brand-700);
+}
+
+/* Icon size inside buttons */
+.iconButtons span,
+.iconButtonsClicked span {
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Text labels on the toolbar come from each button's title attribute,
+   which the existing translation code already fills in (so labels are
+   translated automatically). */
+.cairo-toolbar>button::after {
+    content: attr(title);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .005em;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.cairo-toolbar>button:not([title])::after,
+.cairo-toolbar>button[title=""]::after {
+    display: none;
+}
+
+#menuButton {
+    width: 38px;
+    padding: 0;
+}
+
+#menuButton.active {
+    background: var(--c-brand-100);
+    color: var(--c-brand-700);
+}
+
+/* Group spacing + thin dividers */
+.cairo-toolbar>#fullScreenButton,
+.cairo-toolbar>#toolsButton,
+.cairo-toolbar>#verifyButton {
+    margin-inline-start: 14px;
+}
+
+.cairo-toolbar>#fullScreenButton::before,
+.cairo-toolbar>#toolsButton::before,
+.cairo-toolbar>#verifyButton::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -9px;
+    top: 7px;
+    bottom: 7px;
+    width: 1px;
+    background: var(--c-border);
+}
+
+.cairo-toolbar>button {
+    position: relative;
+}
+
+/* Hardware workflow sits on the right: Board -> Port -> Verify -> Upload -> Monitor */
+.cairo-toolbar>#boardButton {
+    margin-inline-start: auto;
+}
+
+#boardButton,
+#serialButton {
+    border-color: var(--c-border);
+    background: var(--c-surface);
+    color: var(--c-ink-3);
+}
+
+#boardButton:hover,
+#serialButton:hover {
+    border-color: var(--c-brand);
+    background: var(--c-brand-50);
+}
+
+/* Primary actions */
+#verifyButton,
+#uploadButton {
+    border-radius: 999px;
+    padding: 0 16px;
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+#verifyButton {
+    background: var(--c-brand);
+}
+
+#verifyButton:hover {
+    background: var(--c-brand-600);
+    color: #fff;
+}
+
+#verifyButton:active {
+    background: var(--c-brand-700);
+}
+
+#uploadButton {
+    background: var(--c-accent);
+}
+
+#uploadButton:hover {
+    background: var(--c-accent-600);
+    color: #fff;
+}
+
+#uploadButton:active {
+    background: #D14A20;
+}
+
+#serialConnectButton {
+    border-color: var(--c-border);
+    border-radius: 999px;
+    padding: 0 14px;
+}
+
+/* Board and Port buttons: when something is selected, the existing code adds
+   the class "active" and puts the board / port name in the button's title.
+   An old generic rule (.active:after) rotated that text by 45 degrees, so we
+   switch the rotation off here and show the choice as a tidy "selected" chip. */
+.cairo-toolbar>button.active::after {
+    transform: none;
+    color: inherit;
+}
+
+#boardButton.active,
+#serialButton.active {
+    background: var(--c-brand-50);
+    border-color: var(--c-brand);
+    color: var(--c-brand-700);
+}
+
+#boardButton.active::before,
+#serialButton.active::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, .2);
+}
+
+#boardButton.active::after,
+#serialButton.active::after {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: none;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* On narrower screens keep only icons for secondary actions */
+@media (max-width: 1280px) {
+
+    .cairo-toolbar>#fullScreenButton::after,
+    .cairo-toolbar>#undoButton::after,
+    .cairo-toolbar>#redoButton::after,
+    .cairo-toolbar>#toolsButton::after,
+    .cairo-toolbar>#iotConnectButton::after,
+    .cairo-toolbar>#serialConnectButton::after {
+        display: none;
+    }
+
+    .cairo-toolbar>button {
+        min-width: 38px;
+    }
+}
+
+@media (max-width: 1280px) {
+
+    #boardButton.active::after,
+    #serialButton.active::after {
+        max-width: 110px;
+    }
+}
+
+@media (max-width: 900px) {
+    .cairo-toolbar>button::after {
+        display: none;
+    }
+
+    #appName {
+        font-size: 15px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Drop-down menus (menu, tools, servers)                           */
+/* ------------------------------------------------------------------ */
+
+.popup_bckgrd {
+    background: rgba(8, 40, 43, .18);
+    backdrop-filter: blur(1px);
+    cursor: default;
+}
+
+#buttonsMenuPopup,
+#buttonsToolsPopup,
+#buttonsIotPopup {
+    position: fixed;
+    top: 112px;
+    left: 14px;
+    margin: 0;
+    padding: 0;
+    animation: cairo-pop .16s ease-out;
+}
+
+/* Open each menu right under the button that opened it (modern browsers) */
+@supports (anchor-name: --a) {
+    #menuButton {
+        anchor-name: --cairo-menu;
+    }
+
+    #toolsButton {
+        anchor-name: --cairo-tools;
+    }
+
+    #iotConnectButton {
+        anchor-name: --cairo-iot;
+    }
+
+    #buttonsMenuPopup {
+        position-anchor: --cairo-menu;
+        top: calc(anchor(bottom, 104px) + 8px);
+        left: anchor(left, 14px);
+    }
+
+    #buttonsToolsPopup {
+        position-anchor: --cairo-tools;
+        top: calc(anchor(bottom, 104px) + 8px);
+        left: anchor(left, 14px);
+    }
+
+    #buttonsIotPopup {
+        position-anchor: --cairo-iot;
+        top: calc(anchor(bottom, 104px) + 8px);
+        left: anchor(left, 14px);
+    }
+}
+
+@keyframes cairo-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+#buttonsMenuPopupInside,
+#buttonsToolsPopupInside,
+#buttonsIotPopupInside {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    min-width: 250px;
+    text-align: left;
+    cursor: default;
+}
+
+.menu_text {
+    display: inline-block;
+    color: var(--c-text);
+    font-size: 14px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.menu_text::first-letter,
+.accordion span::first-letter {
+    text-transform: uppercase;
+}
+
+#buttonsMenuPopupInside .iconButtons,
+#buttonsToolsPopupInside .iconButtons,
+#buttonsIotPopupInside .iconButtons {
+    width: 38px;
+    height: 38px;
+    margin: 2px 12px 2px 2px;
+    padding: 0;
+    background: var(--c-brand-50);
+    color: var(--c-brand-700);
+    border-radius: 10px;
+}
+
+#buttonsMenuPopupInside .iconButtons:hover,
+#buttonsToolsPopupInside .iconButtons:hover,
+#buttonsIotPopupInside .iconButtons:hover {
+    background: var(--c-brand);
+    color: #fff;
+}
+
+#buttonsMenuPopupInside hr,
+#buttonsToolsPopupInside hr,
+#buttonsIotPopupInside hr {
+    border: 0;
+    border-top: 1px solid var(--c-border);
+    margin: 4px 2px;
+}
+
+/* Reset is a destructive action: keep it clearly marked */
+#resetButton {
+    background: var(--c-danger-100) !important;
+    color: var(--c-danger) !important;
+}
+
+#resetButton:hover {
+    background: var(--c-danger) !important;
+    color: #fff !important;
+    cursor: pointer;
+}
+
+/* Partner logos were designed for dark backgrounds */
+#papyrusConnect,
+#registerToOrchestrator,
+#blynkConnect {
+    background: var(--c-ink) !important;
+}
+
+#helpButton {
+    border-radius: var(--r-sm);
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Workspace, toolbox and flyout (Blockly)                          */
+/* ------------------------------------------------------------------ */
+
+.content_wrapper {
+    background: var(--c-bg);
+}
+
+.blocklySvg {
+    background-color: #F8FBFB !important;
+}
+
+/* grid lines */
+[id^="blocklyGridPattern"] line {
+    stroke: #D6E5E4 !important;
+}
+
+/* Toolbox column */
+.blocklyToolboxDiv {
+    background: var(--c-surface) !important;
+    box-shadow: 1px 0 0 var(--c-border), 10px 0 30px -12px rgba(8, 40, 43, .18) !important;
+    padding: 8px 0;
+    z-index: 2;
+}
+
+.blocklyToolboxContents {
+    padding: 2px 8px;
+}
+
+.blocklyTreeRow {
+    height: auto !important;
+    margin: 3px 0;
+    padding: 5px 8px 5px 2px !important;
+    border-radius: 10px !important;
+    cursor: pointer;
+    transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+}
+
+.blocklyTreeRow:hover {
+    filter: brightness(1.07) saturate(1.05);
+    transform: translateX(2px);
+}
+
+.blocklyTreeRow.blocklyTreeSelected {
+    box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 4px rgba(8, 40, 43, .55);
+}
+
+.blocklyTreeLabel {
+    font-family: var(--font-ui);
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: .005em;
+    color: #fff;
+}
+
+.customIcon {
+    width: 22px !important;
+    margin-left: 6px !important;
+    font-size: 14px;
+    text-align: center;
+    opacity: .95;
+}
+
+/* Flyout (the tray of blocks that opens from a category) */
+.blocklyFlyoutBackground {
+    fill: #EFF7F6 !important;
+    fill-opacity: 1 !important;
+}
+
+.blocklyFlyout {
+    filter: drop-shadow(8px 0 14px rgba(8, 40, 43, .12));
+}
+
+/* Scrollbars inside the workspace */
+.blocklyScrollbarHandle {
+    fill: #86A9A8 !important;
+}
+
+/* Context menus, dropdowns, tooltips */
+.blocklyWidgetDiv .blocklyContextMenu,
+.blocklyDropDownDiv {
+    border-radius: var(--r-md) !important;
+    box-shadow: var(--shadow-md) !important;
+    border: 1px solid var(--c-border) !important;
+    font-family: var(--font-ui);
+}
+
+.blocklyHtmlInput {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.blocklyDropDownDiv .goog-menuitem,
+.blocklyWidgetDiv .goog-menuitem {
+    font-family: var(--font-ui);
+    font-weight: 500;
+}
+
+.blocklyTooltipDiv {
+    border-radius: var(--r-sm);
+    border: 1px solid var(--c-border);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-ui);
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Code panel                                                       */
+/* ------------------------------------------------------------------ */
+
+#separator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 18px;
+    min-width: 18px;
+    padding-top: 10px;
+    background-color: var(--c-ink-2);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='44'><rect x='1' width='4' height='44' rx='2' fill='%2300A99D' fill-opacity='.75'/></svg>");
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: background-color .2s ease;
+}
+
+#separator:hover {
+    background-color: var(--c-ink-3);
+}
+
+/* Read-only / edit switch that lives on the separator */
+#separator .switch {
+    width: 12px;
+    height: 38px;
+    flex: none;
+}
+
+#separator .slider {
+    background-color: #416D70;
+    border-radius: 8px;
+}
+
+#separator .slider::before {
+    width: 8px;
+    height: 8px;
+    top: 3px;
+    left: 2px;
+    border-radius: 50%;
+    background-color: #fff;
+}
+
+#separator .switch input:checked+.slider {
+    background-color: var(--c-brand);
+}
+
+#separator .switch input:checked+.slider::before {
+    transform: translateY(24px);
+}
+
+#separator .switch input:focus-visible+.slider {
+    box-shadow: 0 0 0 2px var(--c-brand-100);
+}
+
+/* Mode badge: says clearly whether the code can be typed into.
+   It follows the switch on the separator (switch off = read-only). It sits
+   inside the code panel, so it is hidden automatically while the panel is
+   collapsed. */
+#content_code::before {
+    content: "Read-only";
+    position: absolute;
+    top: 14px;
+    right: 62px;
+    z-index: 30;
+    padding: 6px 12px 6px 26px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, .1);
+    background-image: radial-gradient(circle at 13px 50%, #4FE0D3 0 4px, transparent 5px);
+    color: #D5EFEC;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+#wrapper_up:has(#separator input:checked) #content_code::before {
+    content: "Editing";
+    background-image: radial-gradient(circle at 13px 50%, #FFB547 0 4px, transparent 5px);
+    color: #FFE3B8;
+}
+
+/* Copy-code button floats over the editor */
+#copyCodeButton {
+    top: 130px;
+    right: 18px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: var(--r-sm);
+    background: rgba(255, 255, 255, .1);
+    color: #D9F3F0;
+    backdrop-filter: blur(4px);
+}
+
+#copyCodeButton:hover {
+    background: var(--c-brand);
+    color: #fff;
+}
+
+/* Code editor colours, tuned to the brand palette (Ace "monokai" base) */
+#content_code {
+    font-family: var(--font-mono) !important;
+}
+
+.ace_editor {
+    font-family: var(--font-mono) !important;
+    font-size: 13px;
+}
+
+.ace-monokai {
+    background-color: #0A2326 !important;
+    color: #DDEEEC !important;
+}
+
+.ace-monokai .ace_gutter {
+    background: var(--c-ink) !important;
+    color: #5F8B8D !important;
+}
+
+.ace-monokai .ace_gutter-active-line,
+.ace-monokai .ace_marker-layer .ace_active-line {
+    background: #11393D !important;
+}
+
+.ace-monokai .ace_marker-layer .ace_selection {
+    background: #1D5C60 !important;
+}
+
+.ace-monokai .ace_cursor {
+    color: #2DE3D3 !important;
+}
+
+.ace-monokai .ace_keyword,
+.ace-monokai .ace_storage {
+    color: #4FE0D3 !important;
+}
+
+.ace-monokai .ace_string {
+    color: #FFD479 !important;
+}
+
+.ace-monokai .ace_constant.ace_numeric,
+.ace-monokai .ace_constant.ace_language {
+    color: #FF9E7A !important;
+}
+
+.ace-monokai .ace_support.ace_function,
+.ace-monokai .ace_entity.ace_name.ace_function {
+    color: #8EC5FF !important;
+}
+
+.ace-monokai .ace_comment {
+    color: #5E8B8E !important;
+}
+
+.ace-monokai .ace_indent-guide {
+    opacity: .35;
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Console bar (bottom)                                             */
+/* ------------------------------------------------------------------ */
+
+.wrapper_up {
+    height: calc(100% - 42px);
+}
+
+#barre_h {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 14px;
+    background-color: var(--c-ink);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='6'><rect y='1' width='44' height='4' rx='2' fill='%2300A99D' fill-opacity='.8'/></svg>");
+    background-repeat: no-repeat;
+    background-position: center;
+    border-top: 1px solid var(--c-ink-3);
+}
+
+#checkDetails,
+#infoBoardPort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#detailedCompilation_span,
+#boardSelected_span,
+#portSelected_span {
+    color: rgba(255, 255, 255, .86);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+#boardSelected_span,
+#portSelected_span {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #9FE3DC;
+}
+
+#detailedCompilation {
+    accent-color: var(--c-brand);
+    width: 15px;
+    height: 15px;
+    margin: 0 4px 0 0;
+}
+
+#consoleOutsideButton {
+    width: 28px;
+    min-width: 28px;
+    height: 26px;
+    padding: 0;
+    color: #BFE6E2;
+}
+
+#consoleOutsideButton:hover {
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+}
+
+#content_serial {
+    background: #041C1F;
+    color: #5EE3B0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding: 0 14px;
+    box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. Settings side panel                                             */
+/* ------------------------------------------------------------------ */
+
+#lateral-panel-setup-bloc,
+#lateral-panel-CLI-bloc {
+    background: var(--c-surface);
+    box-shadow: -18px 0 50px rgba(8, 40, 43, .25);
+}
+
+.accordion {
+    display: block;
+    box-sizing: border-box;
+    background: var(--c-surface);
+    color: var(--c-text);
+    padding: 14px 18px;
+    border: 0;
+    border-bottom: 1px solid var(--c-border);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
+.accordion:hover {
+    background: var(--c-brand-50);
+    color: var(--c-brand-700);
+}
+
+.accordion:after {
+    color: var(--c-brand);
+    font-size: 16px;
+}
+
+.config_content,
+.panel {
+    background: var(--c-bg);
+}
+
+#lateral-panel-setup .panel {
+    margin: 0;
+    padding: 0 18px !important;
+    border: 0;
+}
+
+#lateral-panel-setup .panel>*:first-child {
+    margin-top: 14px;
+}
+
+#lateral-panel-setup .panel>*:last-child {
+    margin-bottom: 14px;
+}
+
+.accordion span {
+    display: inline-block;
+}
+
+.UIText,
+.UITextSmall {
+    color: var(--c-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#lateral-panel-setup select,
+#lateral-panel-setup input[type="text"] {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 7px 10px;
+    margin: 4px 0 2px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+#lateral-panel-setup select:focus,
+#lateral-panel-setup input[type="text"]:focus {
+    outline: 2px solid var(--c-brand-100);
+    border-color: var(--c-brand);
+}
+
+#lateral-panel-setup .controlPanelInput {
+    width: 230px;
+    font-size: 13.5px;
+}
+
+#lateral-panel-setup input[type="range"] {
+    width: 100%;
+    accent-color: var(--c-brand);
+}
+
+#lateral-panel-setup input[type="checkbox"] {
+    accent-color: var(--c-brand);
+}
+
+#lateral-panel-setup .iconButtons {
+    background: var(--c-brand-50);
+    color: var(--c-brand-700);
+    width: 36px;
+    padding: 0;
+}
+
+#lateral-panel-setup .iconButtons:hover {
+    background: var(--c-brand);
+    color: #fff;
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. Modals (board list, port list), help, keyboard map              */
+/* ------------------------------------------------------------------ */
+
+.overlay {
+    background-color: rgba(8, 40, 43, .45);
+    backdrop-filter: blur(3px);
+}
+
+.modal-content {
+    border-radius: var(--r-lg) !important;
+    background: var(--c-surface);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--c-border);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header,
+.modal-footer {
+    padding: 14px 18px;
+    border-radius: 0 !important;
+    background:
+        var(--pattern-star),
+        linear-gradient(120deg, var(--c-ink) 0%, var(--c-ink-2) 100%) !important;
+    background-size: 44px 44px, auto !important;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-body {
+    padding: 14px 18px;
+}
+
+.closeModal {
+    color: rgba(255, 255, 255, .8);
+    font-size: 26px;
+    line-height: 1;
+    transform: none;
+    transition: color .15s ease, transform .15s ease;
+}
+
+.closeModal:hover,
+.closeModal:focus {
+    color: var(--c-accent);
+    transform: rotate(90deg);
+}
+
+#hideSelectScrollbar {
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-md);
+}
+
+#hideSelectScrollbar>select {
+    padding: 8px;
+    border: 0;
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#boardDescriptionSelector option {
+    padding: 4px 8px;
+    background-color: var(--c-surface) !important;
+    color: var(--c-text);
+}
+
+#boardDescriptionSelector option:checked {
+    background-color: var(--c-brand-100) !important;
+    color: var(--c-brand-700);
+}
+
+#serialMenu,
+#boardMenu {
+    padding: 8px 10px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 14px;
+}
+
+#boardListModalDialogOkay,
+#portListModalDialogOkay {
+    display: inline-block;
+    padding: 8px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--c-brand);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: background .15s ease, transform .1s ease;
+}
+
+#boardListModalDialogOkay:hover,
+#portListModalDialogOkay:hover {
+    background: var(--c-brand-600);
+}
+
+#boardListModalDialogOkay:active,
+#portListModalDialogOkay:active {
+    transform: translateY(1px);
+}
+
+.collapsibleButton {
+    background: var(--c-bg);
+    color: var(--c-text);
+    border-top: 1px solid var(--c-border);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.collapsibleButton:hover,
+.active.collapsibleButton {
+    background: var(--c-brand-50);
+    color: var(--c-brand-700);
+}
+
+.collapsibleContent {
+    font-size: 13px;
+    color: var(--c-text);
+}
+
+/* The global ".active" rule used a yellow highlight; use the brand instead */
+.active,
+.collapsibleButton:hover {
+    background-color: var(--c-brand-50);
+    color: var(--c-brand-700);
+}
+
+/* Help + keyboard-map floating panels */
+.helpModal,
+#keyboard_nav {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    color: var(--c-text);
+    overflow: hidden;
+    padding: 0 0 1em;
+}
+
+#helpModal_header,
+#keyboard_nav_header {
+    padding: 12px 16px;
+    background:
+        var(--pattern-star),
+        linear-gradient(120deg, var(--c-ink) 0%, var(--c-ink-2) 100%);
+    background-size: 44px 44px, auto;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: #fff;
+}
+
+#helpModal_text,
+#keyboard_mappings {
+    padding: 12px 16px 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 12. Verify / Upload pop-up (toast)                                  */
+/* ------------------------------------------------------------------ */
+
+#cairo-toast-container {
+    background: rgba(8, 40, 43, .5);
+    backdrop-filter: blur(4px);
+    font-family: var(--font-ui);
+}
+
+.cairo-toast {
+    background: var(--c-ink-2);
+    border-radius: var(--r-lg);
+    border-top-width: 4px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+.cairo-toast.info,
+.cairo-toast-spinner {
+    border-top-color: var(--c-brand);
+}
+
+.cairo-toast-title {
+    font-family: var(--font-display);
+}
+
+.cairo-toast-btn {
+    background: var(--c-brand);
+    border-color: transparent;
+    border-radius: 999px;
+    padding: 8px 22px;
+}
+
+.cairo-toast-btn:hover {
+    background: var(--c-brand-600);
+}
+
+/* ------------------------------------------------------------------ */
+/* 13. Small polish                                                    */
+/* ------------------------------------------------------------------ */
+
+::selection {
+    background: var(--c-brand-100);
+    color: var(--c-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+    }
+}

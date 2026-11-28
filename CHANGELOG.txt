@@ -1,3 +1,9 @@
+v0.8.1 - UI redesign (Cairo theme)
+- New css/cairo-theme.css (visual only, no behaviour changes)
+- Self-hosted fonts in css/fonts/
+- index.html: toolbar wrapper, Port button moved before Verify, monokai editor theme
+- To revert the look: remove the cairo-theme.css <link> from index.html
+
 v0.8.0
 - modify UI to add menus for less used commands
 - add HackCable
