@@ -88,7 +88,8 @@ Code.changeBoard = function ()  {
  */
 Code.setPort = function ()  {
     var serialPortMenu = document.getElementById('serialMenu');
-    var newPort = encodeURIComponent(serialPortMenu.options[serialPortMenu.selectedIndex].value);
+    // Show the port name as-is (e.g. /dev/cu.usbserial-0001), not URL-encoded
+    var newPort = serialPortMenu.options[serialPortMenu.selectedIndex].value;
 	document.getElementById('overlayForModals').style.display = "none";
 	document.getElementById('portListModal').classList.remove('show');
 	document.getElementById("portSelected_span").textContent = ' : ' + newPort;

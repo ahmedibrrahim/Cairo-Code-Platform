@@ -2033,3 +2033,326 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
 .is-danger .cairo-dialog-ok:hover {
     background: #B42318;
 }
+
+/* ------------------------------------------------------------------ */
+/* 17. Dropdown menus (all single-choice <select>s)                    */
+/* ------------------------------------------------------------------ */
+/* Closed field: same look in every browser. */
+select:not([size]):not([multiple]) {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 38px 0 12px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 10px;
+    background-color: var(--c-surface);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23008F85' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    color: var(--c-text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+select:not([size]):not([multiple]):hover {
+    border-color: var(--c-brand);
+}
+
+select:not([size]):not([multiple]):focus-visible {
+    outline: none;
+    border-color: var(--c-brand);
+    box-shadow: 0 0 0 3px var(--c-brand-100);
+}
+
+/* Open list: fully styled in browsers that support it (Chrome / Edge 135+).
+   Other browsers keep their own list but still get the field above. */
+@supports (appearance: base-select) {
+
+    select:not([size]):not([multiple]),
+    select:not([size]):not([multiple])::picker(select) {
+        appearance: base-select;
+    }
+
+    select:not([size]):not([multiple]) {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding-right: 12px;
+        background-image: none;
+    }
+
+    select:not([size]):not([multiple])::picker-icon {
+        content: "";
+        width: 12px;
+        height: 8px;
+        margin-left: auto;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23008F85' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center;
+        transition: rotate .2s ease;
+    }
+
+    select:not([size]):not([multiple]):open::picker-icon {
+        rotate: 180deg;
+    }
+
+    select:not([size]):not([multiple]):open {
+        border-color: var(--c-brand);
+        box-shadow: 0 0 0 3px var(--c-brand-100);
+    }
+
+    select:not([size]):not([multiple])::picker(select) {
+        margin-top: 6px;
+        padding: 6px;
+        min-width: anchor-size(width);
+        max-height: min(340px, 60vh);
+        overflow-y: auto;
+        border: 1px solid var(--c-border);
+        border-radius: 12px;
+        background: var(--c-surface);
+        box-shadow: var(--shadow-lg);
+    }
+
+    select:not([size]):not([multiple]) option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        color: var(--c-text);
+        font-family: var(--font-ui);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    select:not([size]):not([multiple]) option::checkmark {
+        content: "✓";
+        color: var(--c-brand);
+        font-weight: 800;
+    }
+
+    select:not([size]):not([multiple]) option:not(:disabled):hover,
+    select:not([size]):not([multiple]) option:focus-visible {
+        background: var(--c-brand-50);
+        outline: none;
+    }
+
+    select:not([size]):not([multiple]) option:checked {
+        background: var(--c-brand-100);
+        color: var(--c-brand-700);
+    }
+
+    select:not([size]):not([multiple]) option:disabled {
+        color: #93A6A8;
+        cursor: not-allowed;
+    }
+
+    /* "Coming soon" tag on options that are not ready yet (e.g. languages) */
+    select:not([size]):not([multiple]) option[data-soon]::after {
+        content: "Coming soon";
+        margin-left: auto;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: var(--c-accent-100);
+        color: var(--c-accent-600);
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 18. Settings panel: tidy fields + "Coming soon" items               */
+/* ------------------------------------------------------------------ */
+/* Interface section: each label sits above its dropdown, full width. */
+#setup_content br {
+    display: none;
+}
+
+#setup_content select:not([style*="display:none"]):not([style*="display: none"]) {
+    display: flex;
+    width: 100%;
+    margin: 0 0 14px;
+}
+
+#setup_content .UIText {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--c-ink-3);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+#setup_content .UIText::first-letter {
+    text-transform: uppercase;
+}
+
+#setup_content input[type="range"] {
+    display: block;
+    margin: 0 0 16px;
+}
+
+#setup_content input[type="checkbox"] {
+    float: left;
+    clear: left;
+    width: 16px;
+    height: 16px;
+    margin: 1px 10px 12px 0;
+}
+
+#setup_content input[type="checkbox"]+.UIText {
+    margin: 0 0 12px;
+    font-weight: 600;
+    color: var(--c-text);
+    cursor: pointer;
+}
+
+#setup_content #cursorChanger {
+    clear: left;
+}
+
+.soon-note {
+    display: block;
+    margin: -8px 0 16px;
+    color: var(--c-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* "Coming soon" tag next to a setting */
+.soon-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--c-accent-100);
+    color: var(--c-accent-600);
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    line-height: 1;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+#CLI_title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+#CLI_title .soon-chip {
+    margin-left: auto;
+}
+
+#CLI_content .UIText,
+#arrowhead_controls .iot-label {
+    display: inline-block;
+    margin: 14px 0 6px;
+    color: var(--c-ink-3);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+#CLI_content .UIText::first-letter {
+    text-transform: uppercase;
+}
+
+#arrowhead_controls .iot-label:first-child {
+    margin-top: 4px;
+}
+
+/* Disabled controls look switched off, not broken */
+#lateral-panel-setup input:disabled {
+    border-style: dashed !important;
+    background: var(--c-bg) !important;
+    color: var(--c-muted);
+    cursor: not-allowed;
+}
+
+#lateral-panel-setup input:disabled::placeholder {
+    color: #9DB0B1;
+}
+
+#lateral-panel-setup .iconButtons:disabled,
+#lateral-panel-setup .iconButtons:disabled:hover {
+    background: #EEF3F3 !important;
+    color: #A3B6B7 !important;
+    cursor: not-allowed;
+}
+
+#lateral-panel-setup .iconButtons:disabled img {
+    filter: grayscale(1);
+    opacity: .45;
+}
+
+#lateral-panel-setup #papyrusConnect:disabled,
+#lateral-panel-setup #registerToOrchestrator:disabled,
+#lateral-panel-setup #blynkConnect:disabled {
+    background: #EEF3F3 !important;
+}
+
+#CLI_title #CLI_githubLinkButton img {
+    height: 30px !important;
+    display: block;
+}
+
+/* ---------- Port list window ---------- */
+#portListModal {
+    width: min(520px, 94vw);
+    height: auto;
+    left: calc(50% - min(260px, 47vw));
+}
+
+#portListModal .modal-body:empty {
+    display: none;
+}
+
+#portListModal .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 18px;
+    background: var(--c-surface) !important;
+    color: var(--c-text);
+}
+
+#portListModal .modal-footer::before {
+    content: "Plug your board in with a USB cable, then pick its port.";
+    flex: 1 0 100%;
+    color: var(--c-muted);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#portListModal #serialMenu {
+    flex: 1 1 220px;
+    width: auto;
+}
+
+#portListModalDialogOkay {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px !important;
+    font-size: 15px !important;
+}
+
+#portListModalDialogOkay::after {
+    content: "Use this port";
+    font-family: var(--font-ui);
+    font-weight: 700;
+}
