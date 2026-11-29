@@ -521,7 +521,9 @@ Code.uploadCode = function(code, boardId, mode, callback) {
     request.send(payload);
 };
 
-const socket = io('http://localhost:3000'); // Connect to your server
+// Connect to the local server. If the socket.io library could not load (for
+// example with no internet), keep going so the rest of this file still works.
+const socket = (typeof io !== 'undefined') ? io('http://localhost:3000') : null;
 let isMonitoring = false;
 
 Code.serialMonitor = function() {
@@ -530,7 +532,12 @@ Code.serialMonitor = function() {
 
     // Safety check: Don't start if no real port is selected
     if (port === "none" || !port) {
-        alert("Please select a valid COM port first!");
+        showCairoToast('error', 'No port selected', "Choose your board's port with 'List COM Port' first.");
+        return;
+    }
+
+    if (!socket) {
+        showCairoToast('error', 'Serial monitor unavailable', 'Its connection library could not load. Check your internet connection and reload the page.');
         return;
     }
 
@@ -548,7 +555,7 @@ Code.serialMonitor = function() {
 };
 
 // This "listens" for the data coming from the server
-socket.on('serial-data', (data) => {
+if (socket) socket.on('serial-data', (data) => {
     const element = document.getElementById("content_serial");
     element.innerHTML += data;
     element.scrollTop = element.scrollHeight; // Auto-scroll
@@ -564,10 +571,10 @@ Code.saveXmlBlocklyFile = function() {
     var blob = new Blob([dataToSave], {
         type: 'text/xml;charset=utf-8'
     });
-    Blockly.prompt(MSG['save_span'], 'blockly', function(fileNameSave) {
+    Blockly.prompt(MSG['save_span'], 'my-cairo-project', function(fileNameSave) {
         if (fileNameSave) {
             var fakeDownloadLink = document.createElement("a");
-            fakeDownloadLink.download = fileNameSave + ".bduino";
+            fakeDownloadLink.download = fileNameSave + ".cairo";
             fakeDownloadLink.href = window.URL.createObjectURL(blob);
             fakeDownloadLink.onclick = function destroyClickedElement(event) {
                 document.body.removeChild(event.target);
@@ -607,7 +614,7 @@ Code.loadXmlBlocklyFile = function() {
         var selectFileDom = document.createElement('INPUT');
         selectFileDom.type = 'file';
         selectFileDom.id = 'select_file';
-        selectFileDom.accept = '.bduino, .xml';
+        selectFileDom.accept = '.cairo, .bduino, .xml';
         selectFileDom.style.display = 'none';
         document.body.appendChild(selectFileDom);
         selectFile = document.getElementById('select_file');
@@ -665,7 +672,14 @@ Code.addReplaceParamToUrl = function(url, param, value) {
  */
 Code.ResetWorkspace = function() {
     var count = Blockly.mainWorkspace.getAllBlocks(false).length;
-    Blockly.confirm(MSG['resetQuestion_span'] + ' ' + Blockly.Msg['DELETE_ALL_BLOCKS'].replace('%1', count), function(answer) {
+    // The title names the action; the message says what will be lost.
+    var resetMessage = Blockly.Msg['DELETE_ALL_BLOCKS'].replace('%1', count);
+    CairoDialog.confirm({
+        title: MSG['resetButton_span'] + '?',
+        message: resetMessage + '\n' + (MSG['resetWarning_span'] || 'Your saved settings are cleared too. This cannot be undone.'),
+        okText: MSG['resetButton_span'],
+        danger: true
+    }, function(answer) {
         if (answer) {
             Blockly.Events.disable();
             Blockly.getMainWorkspace().clear();

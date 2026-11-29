@@ -1563,3 +1563,473 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
         transition-duration: .001ms !important;
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* 14. "Coming soon" toolbar items (Tools, Servers)                    */
+/* ------------------------------------------------------------------ */
+/* Greyed out, not clickable, with a small badge. To turn an item back on,
+   see the comment above it in index.html. */
+.cairo-toolbar>button.is-soon,
+.cairo-toolbar>button.is-soon:hover,
+.cairo-toolbar>button.is-soon:active {
+    background: transparent;
+    color: #8FA5A7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.cairo-toolbar>button.is-soon:hover {
+    background: var(--c-bg);
+}
+
+.cairo-toolbar>button.is-soon::after {
+    color: #8FA5A7;
+}
+
+/* Small tag floating on the button's top corner, so it takes no extra
+   toolbar width. */
+.cairo-toolbar>button .soon-badge {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border: 2px solid var(--c-surface);
+    border-radius: 999px;
+    background: var(--c-accent-100);
+    color: var(--c-accent-600);
+    font-family: var(--font-ui);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.cairo-toolbar>button .soon-badge span {
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.cairo-toolbar>button .soon-badge .soon-short {
+    display: none;
+}
+
+@media (max-width: 1280px) {
+    .cairo-toolbar>button .soon-badge .soon-long {
+        display: none;
+    }
+
+    .cairo-toolbar>button .soon-badge .soon-short {
+        display: inline;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 15. "About & Help" window                                           */
+/* ------------------------------------------------------------------ */
+.helpModal {
+    width: min(640px, 92vw);
+    padding: 0 !important;
+    text-align: left;
+    z-index: 300;
+}
+
+#helpModal_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#helpModalClose {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
+}
+
+#helpModalClose:hover {
+    background: var(--c-accent);
+    transform: rotate(90deg);
+}
+
+#helpModalClose:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+#helpModal_text {
+    max-height: calc(84vh - 60px);
+    overflow-y: auto;
+    padding: 0 !important;
+}
+
+.cairo-help {
+    padding: 18px 22px 20px;
+    color: var(--c-text);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.cairo-help a {
+    color: var(--c-brand-700);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--c-brand-100);
+}
+
+.cairo-help a:hover {
+    border-bottom-color: var(--c-brand);
+}
+
+.ch-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.ch-hero img {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+}
+
+.ch-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.ch-by {
+    color: var(--c-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ch-lead {
+    margin: 0 0 6px;
+}
+
+.cairo-help h3 {
+    margin: 18px 0 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--c-ink-3);
+}
+
+.ch-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.ch-steps li {
+    position: relative;
+    padding: 5px 0 5px 36px;
+    counter-increment: step;
+}
+
+.ch-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 4px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--c-brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ch-note {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    background: var(--c-brand-50);
+    color: var(--c-ink-3);
+    font-size: 12.5px;
+}
+
+.ch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.ch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+    background: var(--c-bg);
+}
+
+.ch-card b {
+    font-size: 13.5px;
+}
+
+.ch-card span {
+    color: var(--c-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.ch-tips {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.ch-tips li {
+    margin: 4px 0;
+}
+
+.cairo-help kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--c-border-strong);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--c-surface);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+}
+
+.ch-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.cairo-help .ch-links a {
+    padding: 6px 12px;
+    border: 1px solid var(--c-brand);
+    border-radius: 999px;
+    font-size: 12.5px;
+}
+
+.cairo-help .ch-links a:first-child {
+    background: var(--c-brand);
+    color: #fff;
+}
+
+.ch-credits {
+    margin: 0;
+    color: var(--c-muted);
+    font-size: 12.5px;
+}
+
+.ch-footer {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--c-border);
+    color: var(--c-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    .ch-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 16. Dialogs (confirm / alert / prompt), see js/cairo_dialog.js      */
+/* ------------------------------------------------------------------ */
+#cairo-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    place-items: center;
+    padding: 16px;
+    background: rgba(8, 40, 43, .45);
+    backdrop-filter: blur(3px);
+    font-family: var(--font-ui);
+}
+
+#cairo-dialog.is-open {
+    display: grid;
+    animation: cairo-fade .15s ease-out;
+}
+
+@keyframes cairo-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+.cairo-dialog-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    width: min(440px, 100%);
+    padding: 22px 22px 18px;
+    box-sizing: border-box;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-lg);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-lg);
+    animation: cairo-pop .18s ease-out;
+}
+
+.cairo-dialog-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--c-brand-100);
+    color: var(--c-brand-700);
+}
+
+.cairo-dialog-icon::before {
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    font-size: 19px;
+    content: "\f059";
+    /* question */
+}
+
+.is-alert .cairo-dialog-icon::before {
+    content: "\f05a";
+    /* info */
+}
+
+.is-prompt .cairo-dialog-icon::before {
+    content: "\f303";
+    /* pencil */
+}
+
+.is-danger .cairo-dialog-icon {
+    background: var(--c-danger-100);
+    color: var(--c-danger);
+}
+
+.is-danger .cairo-dialog-icon::before {
+    content: "\f071";
+    /* warning */
+}
+
+.cairo-dialog-body {
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.cairo-dialog-title {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-text);
+}
+
+.cairo-dialog-message {
+    margin: 0;
+    color: var(--c-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.cairo-dialog-input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-sm);
+    color: var(--c-text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+}
+
+.cairo-dialog-input:focus {
+    outline: 3px solid var(--c-brand-100);
+    border-color: var(--c-brand);
+}
+
+.cairo-dialog-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.cairo-dialog-btn {
+    min-width: 88px;
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+}
+
+.cairo-dialog-btn:active {
+    transform: translateY(1px);
+}
+
+.cairo-dialog-btn:focus-visible {
+    outline: 3px solid var(--c-brand-100);
+    outline-offset: 1px;
+}
+
+.cairo-dialog-cancel {
+    border-color: var(--c-border-strong);
+    background: var(--c-surface);
+    color: var(--c-text);
+}
+
+.cairo-dialog-cancel:hover {
+    border-color: var(--c-brand);
+    background: var(--c-brand-50);
+}
+
+.cairo-dialog-ok {
+    background: var(--c-brand);
+    color: #fff;
+}
+
+.cairo-dialog-ok:hover {
+    background: var(--c-brand-600);
+}
+
+.is-danger .cairo-dialog-ok {
+    background: var(--c-danger);
+}
+
+.is-danger .cairo-dialog-ok:hover {
+    background: #B42318;
+}
