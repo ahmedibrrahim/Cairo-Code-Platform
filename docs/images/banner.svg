@@ -36,8 +36,8 @@
   <!-- title -->
   <g font-family="'Space Grotesk','Inter','Segoe UI','Helvetica Neue',Arial,sans-serif">
     <text x="218" y="150" font-size="52" font-weight="700" fill="#FFFFFF" letter-spacing="-1">Cairo Coding Playground</text>
-    <text x="220" y="196" font-size="22" font-weight="500" fill="#9FE3DC">Block-based programming for the Cairo Robot Kit V1</text>
-    <text x="220" y="228" font-size="17" font-weight="500" fill="#9FE3DC" fill-opacity="0.75">Drag blocks  →  get Arduino code  →  upload to an ESP32-S3 robot</text>
+    <text x="220" y="196" font-size="22" font-weight="500" fill="#9FE3DC">Block-based programming for Cairo Kits, ESP32 and Arduino</text>
+    <text x="220" y="228" font-size="17" font-weight="500" fill="#9FE3DC" fill-opacity="0.75">Drag blocks  →  get Arduino code  →  upload to your board</text>
     <rect x="220" y="254" width="190" height="34" rx="17" fill="#00A99D"/>
     <text x="315" y="277" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.5">by Make Some Stuff</text>
   </g>
