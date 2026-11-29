@@ -2356,3 +2356,32 @@ select:not([size]):not([multiple]):focus-visible {
     font-family: var(--font-ui);
     font-weight: 700;
 }
+
+/* ------------------------------------------------------------------ */
+/* 19. LED matrix block: each pixel looks like an LED                  */
+/* ------------------------------------------------------------------ */
+.mssLed .blocklyFieldRect {
+    width: 20px;
+    height: 20px;
+    rx: 10px;
+    ry: 10px;
+    fill: #5A1E44 !important;
+    fill-opacity: 1 !important;
+    stroke: rgba(0, 0, 0, .18) !important;
+    stroke-width: 1px;
+    transition: fill .12s ease;
+}
+
+.mssLed:hover .blocklyFieldRect {
+    fill: #7A2C5D !important;
+}
+
+.mssLed.is-on .blocklyFieldRect {
+    fill: #FF4D4D !important;
+    stroke: #FFD1D1 !important;
+    filter: drop-shadow(0 0 3px rgba(255, 77, 77, .9));
+}
+
+.mssLed .blocklyCheckbox {
+    display: none !important;
+}
