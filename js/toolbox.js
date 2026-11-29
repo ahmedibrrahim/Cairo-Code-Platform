@@ -23,6 +23,10 @@ jsonToolbox["contents"][6] = toolbox_standard["contents"][6];
 jsonToolbox["contents"][7] = toolbox_standard["contents"][7];
 jsonToolbox["contents"][8] = toolbox_cairo_robot_kit_v1["contents"][0];
 jsonToolbox["contents"][9] = toolbox_arduino["contents"][0];
+// Make Some Stuff toolboxes for Arduino (Uno, Nano), ESP32 and ESP32-S3
+jsonToolbox["contents"].push(toolbox_mss_boards["contents"][0]);  // MSS_ARDUINO
+jsonToolbox["contents"].push(toolbox_mss_boards["contents"][1]);  // MSS_ESP32
+jsonToolbox["contents"].push(toolbox_mss_boards["contents"][2]);  // MSS_ESP32S3
 //jsonToolbox["contents"][10] = toolbox_ds18b20["contents"][0];
 //jsonToolbox["contents"][11] = toolbox_grove["contents"][0];
 //jsonToolbox["contents"][12] = toolbox_relay["contents"][0];
@@ -36,17 +40,16 @@ Code.buildToolbox = function() {
     // set the toolbox from url 
     var toolboxIds = Code.getStringParamFromUrl('toolboxids', '');
     var boardSelected = Code.getStringParamFromUrl('board', '');
-    // set the default toolbox if none
+    // Each board shows its own blocks ("toolbox" in boards.json). With no board
+    // selected yet, the Cairo Robot Kit blocks are shown.
+    var boardToolbox = (boardSelected && typeof profile !== 'undefined' && profile[boardSelected] &&
+        profile[boardSelected][0].toolbox) || 'CairoRobotCategoryItems';
+    var basics = 'LOGIC,LOOPS,MATH,TEXT,LIST,COLOUR,VARIABLES,FUNCTIONS,';
     if (toolboxIds === undefined || toolboxIds === "") {
-        if (boardSelected) {
-            toolboxIds = 'LOGIC,LOOPS,MATH,TEXT,LIST,COLOUR,VARIABLES,FUNCTIONS,BOARD';
-            window.localStorage.defaultToolbox = 1;
-        } else {
-            toolboxIds = 'LOGIC,LOOPS,MATH,TEXT,LIST,COLOUR,VARIABLES,FUNCTIONS';
-            window.localStorage.defaultToolbox = 0;
-        }
+        toolboxIds = basics + boardToolbox;
+        window.localStorage.defaultToolbox = 1;
     } else {
-        toolboxIds += ',LOGIC,LOOPS,MATH,TEXT,LIST,COLOUR,VARIABLES,FUNCTIONS,BOARD';
+        toolboxIds += ',' + basics + boardToolbox;
         window.localStorage.defaultToolbox = 2;
     }
     //save config in local browser storage for rendering in menu categories list

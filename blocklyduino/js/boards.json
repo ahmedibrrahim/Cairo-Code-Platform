@@ -16,6 +16,7 @@
  *  - "picture" is the image shown next to the list.
  *  - "upload_arg" is the Arduino CLI board identifier (FQBN) used to verify/upload.
  *  - "family" decides which group the board belongs to: "cairo", "esp32" or "arduino".
+ *  - "toolbox" is the block category shown for this board (see blocklyduino/toolbox/).
  *  - To add a board, copy an existing block, give it a new key and "_id",
  *    and add a matching <option> to BOTH board lists in index.html.
  */
@@ -63,6 +64,7 @@ var profile = {
 
     "Cairo_Robot_Kit_ESP32S3": [{
         "_id": "Cairo_Robot_Kit_ESP32S3",
+        "toolbox": "CairoRobotCategoryItems",
         "family": "cairo",
         "name": "Cairo Robot Kit",
         "description": "Cairo Robot Kit (ESP32-S3)",
@@ -132,6 +134,7 @@ var profile = {
 
     "esp32s3": [{
         "_id": "esp32s3",
+        "toolbox": "MSS_ESP32S3",
         "family": "esp32",
         "name": "ESP32-S3",
         "description": "ESP32-S3",
@@ -264,6 +267,7 @@ var profile = {
 
     "esp32": [{
         "_id": "esp32",
+        "toolbox": "MSS_ESP32",
         "family": "esp32",
         "name": "ESP32",
         "description": "ESP32",
@@ -382,6 +386,7 @@ var profile = {
 
     "arduino_uno": [{
         "_id": "arduino_uno",
+        "toolbox": "MSS_ARDUINO",
         "family": "arduino",
         "name": "Arduino Uno",
         "description": "Arduino Uno",
@@ -474,6 +479,7 @@ var profile = {
 
     "arduino_nano": [{
         "_id": "arduino_nano",
+        "toolbox": "MSS_ARDUINO",
         "family": "arduino",
         "name": "Arduino Nano",
         "description": "Arduino Nano",

@@ -77,9 +77,11 @@ Code.changeBoard = function ()  {
 	document.getElementById('overlayForModals').style.display = "none";
 	document.getElementById('boardListModal').classList.remove('show');
 	Code.setBoard();
-	Code.buildToolbox();
+	// Show this board's blocks, and rebuild the blocks already in the workspace
+	// so their pin lists match the new board.
+	Code.workspace.updateToolbox(Code.buildToolbox());
 	var xml = Blockly.Xml.workspaceToDom(Code.workspace);
-	Blockly.Xml.domToWorkspace(xml, Code.workspace);
+	Blockly.Xml.clearWorkspaceAndLoadFromXml(xml, Code.workspace);
 }
 ;
 
