@@ -168,7 +168,7 @@ var MSG = {
     boardModal_sram: "SRAM memory",
     boardModal_eeprom: "EEPROM",
     boardModal_features: "Highlights",
-    portListModalHeader_span: "COMM port list",
+    portListModalHeader_span: "Choose a port",
     //IDE_functions.js
     IDE_connect: 'Connect to port ',
     IDE_select_port: 'Select a port !',

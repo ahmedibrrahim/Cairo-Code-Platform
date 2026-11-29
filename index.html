@@ -168,7 +168,7 @@
                         <div id="iotPopup" class="popup_bckgrd" style="display:none" onclick="document.getElementById('iotPopup').style.display = 'none';document.getElementById('iotConnectButton').classList.toggle('active');">
                             <div id="buttonsIotPopup" class="menu_div">
                                 <div id="buttonsIotPopupInside">
-                                    <button id="launchWebServer" class="iconButtons CLI">
+                                    <button id="launchWebServer" class="iconButtons CLI" disabled aria-disabled="true">
                                         <span id="launchWebServer_span">
                                             <i class="fas fa-network-wired"></i>
                                         </span>
@@ -176,7 +176,7 @@
                                     <span id="launchWebServer_span_menu" class="menu_text"></span>
                                     <br>
                                     <hr>
-                                    <button id="papyrusConnect" class="iconButtons CLI" onclick="papyrusConnect()">
+                                    <button id="papyrusConnect" class="iconButtons CLI" onclick="papyrusConnect()" disabled aria-disabled="true">
                                         <span id="papyrusConnect_span">
                                             <img src="./blocklyduino/media/Eclipse_papyrus_logo.png" style="width: 30px; height: 30px; vertical-align: middle;"/>
                                         </span>
@@ -184,7 +184,7 @@
                                     <span id="papyrusConnect_span_menu" class="menu_text"></span>
                                     <br>
                                     <hr>
-                                    <button id="registerToOrchestrator" class="iconButtons CLI" onclick="ArrowheadRegister()">
+                                    <button id="registerToOrchestrator" class="iconButtons CLI" onclick="ArrowheadRegister()" disabled aria-disabled="true">
                                         <span id="registerToOrchestrator_span">
                                             <img src="./blocklyduino/media/arrowheadtools_invert.png" style="width: 30px; height: 30px; vertical-align: middle;"/>
                                         </span>
@@ -192,7 +192,7 @@
                                     <span id="registerToOrchestrator_span_menu" class="menu_text"></span>
                                     <br>
                                     <hr>
-                                    <button id="blynkConnect" class="iconButtons CLI" onclick="">
+                                    <button id="blynkConnect" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                                         <span id="blynkConnect_span">
                                             <img src="./blocklyduino/media/blynk.png" style="width: 30px; height: 30px; vertical-align: middle;"/>
                                         </span>
@@ -310,6 +310,7 @@
                     <br>
                     <span id="languageSpan" class="UIText">...</span>
                     <select id="languageMenu"></select>
+                    <span id="languageSoonNote" class="soon-note">English for now. More languages are coming soon.</span>
                     <br>
                     <br>
                     <span id="interfaceColorSpan" class="UIText">...</span>
@@ -391,17 +392,17 @@
             <div id="CLI_content" class="side_content config_content CLI panel">
                 <div id="configCLI">
                     <div id="CLI_title">
-                        <button id="coreUpdateButton" class="iconButtons CLI" onclick="">
+                        <button id="coreUpdateButton" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                                 <span id="coreUpdateButton_span">
                                     <i class="fas fa-sync"></i>
                                 </span>
                             </button>
-                        <button id="cleanCLIcacheButton" class="iconButtons CLI" onclick="">
+                        <button id="cleanCLIcacheButton" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                                 <span id="cleanCLIcache_span">
                                     <i class="fas fa-eraser"></i>
                                 </span>
                             </button>
-                        <button id="listBoardsButton" class="iconButtons CLI" onclick="">
+                        <button id="listBoardsButton" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                                 <span id="listBoardsButton_span">
                                     <i class="fas fa-list"></i>
                                 </span>
@@ -409,32 +410,33 @@
                         <a href="https://arduino.github.io/arduino-cli/" id="CLI_githubLinkButton" target="_blank">
                             <img src="./blocklyduino/media/featured-CLI.png" style="height: 40px" />
                         </a>
+                        <span class="soon-chip">Coming soon</span>
                     </div>
                     <br>
-                    <span id="installBoard_title_span" class="UIText CLI">install board</span>
+                    <span id="installBoard_title_span" class="UIText CLI">install board</span><span class="soon-chip">Coming soon</span>
                     <br>
-                    <input type="text" class="controlPanelInput" id="installBoardsInput" name="installBoardsInput">
-                    <button id="installBoardsButton" class="iconButtons CLI" onclick="">
+                    <input type="text" class="controlPanelInput" id="installBoardsInput" name="installBoardsInput" disabled aria-disabled="true">
+                    <button id="installBoardsButton" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                             <span id="installBoardsButton_span">
                                 <i class="fas fa-cloud-download-alt"></i>
                             </span>
                         </button>
                     <br>
                     <br>
-                    <span id="searchlLib_title_span" class="UIText">search library</span>
+                    <span id="searchlLib_title_span" class="UIText">search library</span><span class="soon-chip">Coming soon</span>
                     <br>
-                    <input type="text" class="controlPanelInput" id="searchlLibInput" name="searchlLibInput">
-                    <button id="searchlLibButton" class="iconButtons CLI" onclick="">
+                    <input type="text" class="controlPanelInput" id="searchlLibInput" name="searchlLibInput" disabled aria-disabled="true">
+                    <button id="searchlLibButton" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                             <span id="searchlLibButton_span">
                                 <i class="fab fa-searchengin"></i>
                             </span>
                         </button>
                     <br>
                     <br>
-                    <span id="installLib_title_span" class="UIText">install library</span>
+                    <span id="installLib_title_span" class="UIText">install library</span><span class="soon-chip">Coming soon</span>
                     <br>
-                    <input type="text" class="controlPanelInput" id="installLibInput" name="installLibInput">
-                    <button id="installLibButton" class="iconButtons CLI" onclick="">
+                    <input type="text" class="controlPanelInput" id="installLibInput" name="installLibInput" disabled aria-disabled="true">
+                    <button id="installLibButton" class="iconButtons CLI" onclick="" disabled aria-disabled="true">
                             <span id="installLibButton_span">
                                 <i class="fas fa-cloud-download-alt"></i>
                             </span>
@@ -457,7 +459,9 @@
                     <span id="iot_title_span" aria-expanded="false" aria-controls="accordion_categories_content"></span>
                 </button>
             <div id="arrowhead_controls" class="side_content config_content panel UIText">
-                <input type="text" class="controlPanelInput" id="launchWebServerInput" name="launchWebServerInput">
+                <span class="UIText iot-label">Local web server</span><span class="soon-chip">Coming soon</span>
+                <br>
+                <input type="text" class="controlPanelInput" id="launchWebServerInput" name="launchWebServerInput" placeholder="Local web server" disabled aria-disabled="true">
                 <button id="launchWebServer" class="iconButtons CLI">
                         <span id="launchWebServer_span">
                             <i class="fas fa-network-wired"></i>
@@ -465,7 +469,9 @@
                     </button>
                 <br>
                 <br>
-                <input type="text" class="controlPanelInput" id="papyrusConnectInput" name="papyrusConnectInput">
+                <span class="UIText iot-label">Eclipse Papyrus</span><span class="soon-chip">Coming soon</span>
+                <br>
+                <input type="text" class="controlPanelInput" id="papyrusConnectInput" name="papyrusConnectInput" placeholder="Eclipse Papyrus" disabled aria-disabled="true">
                 <button id="papyrusConnect" class="iconButtons CLI" onclick="papyrusConnect()">
                         <span id="papyrusConnect_span">
                             <img src="./blocklyduino/media/Eclipse_papyrus_logo.png" style="width: 30px; height: 30px; vertical-align: middle;"/>
@@ -473,7 +479,9 @@
                     </button>
                 <br>
                 <br>
-                <input type="text" class="controlPanelInput" id="arrowheadConnectInput" name="arrowheadConnectInput">
+                <span class="UIText iot-label">Arrowhead</span><span class="soon-chip">Coming soon</span>
+                <br>
+                <input type="text" class="controlPanelInput" id="arrowheadConnectInput" name="arrowheadConnectInput" placeholder="Arrowhead" disabled aria-disabled="true">
                 <button id="registerToOrchestrator" class="iconButtons CLI" onclick="ArrowheadRegister()">
                         <span id="registerToOrchestrator_span">
                             <img src="./blocklyduino/media/arrowheadtools_invert.png" style="width: 30px; height: 30px; vertical-align: middle;"/>
@@ -481,7 +489,9 @@
                     </button>
                 <br>
                 <br>
-                <input type="text" class="controlPanelInput" id="blynkConnectInput" name="blynkConnectInput">
+                <span class="UIText iot-label">Blynk</span><span class="soon-chip">Coming soon</span>
+                <br>
+                <input type="text" class="controlPanelInput" id="blynkConnectInput" name="blynkConnectInput" placeholder="Blynk" disabled aria-disabled="true">
                 <button id="blynkConnect" class="iconButtons CLI" onclick="">
                         <span id="blynkConnect_span">
                             <img src="./blocklyduino/media/blynk.png" style="width: 30px; height: 30px; vertical-align: middle;"/>

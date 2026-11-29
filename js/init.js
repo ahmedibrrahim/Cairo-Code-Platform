@@ -10,6 +10,15 @@
  */
 
 /**
+ * Languages that are ready to use. The others stay in the language menu,
+ * marked "Coming soon". To turn a language on, add its code here (e.g. 'fr').
+ */
+Code.AVAILABLE_LANGUAGES = ['en'];
+if (Code.AVAILABLE_LANGUAGES.indexOf(Code.LANG) === -1) {
+    Code.LANG = Code.AVAILABLE_LANGUAGES[0];
+}
+
+/**
  * Load blocks saved in session/local storage.
  * @param {string} defaultXml Text representation of default blocks.
  */
@@ -293,6 +302,12 @@ Code.initLanguage = function() {
         return 0;
     };
     languages.sort(comp);
+    // Ready languages first, then the "coming soon" ones.
+    var isReady = function(code) { return Code.AVAILABLE_LANGUAGES.indexOf(code) !== -1; };
+    languages.sort(function(a, b) { return (isReady(b[1]) ? 1 : 0) - (isReady(a[1]) ? 1 : 0); });
+    // Browsers that can style the open list show a "Coming soon" tag (CSS);
+    // the others get the words added to the option text.
+    var canStyleList = !!(window.CSS && CSS.supports && CSS.supports('appearance', 'base-select'));
     // Populate the language selection menu.
     var languageMenu = document.getElementById('languageMenu');
     languageMenu.options.length = 0;
@@ -302,6 +317,11 @@ Code.initLanguage = function() {
         var option = new Option(tuple[0], lang);
         if (lang === Code.LANG) {
             option.selected = true;
+        }
+        if (!isReady(lang)) {
+            option.disabled = true;
+            option.setAttribute('data-soon', '');
+            if (!canStyleList) option.text += '  (coming soon)';
         }
         languageMenu.options.add(option);
     }
