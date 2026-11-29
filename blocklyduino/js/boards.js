@@ -21,7 +21,7 @@ profile.default = profile["none"][0];
  */
 Code.setBoard = function () {
     var boardId = Code.getStringParamFromUrl('board', '');
-    if (!boardId) {
+    if (!boardId || !profile[boardId]) {
         boardId = "none";
     }
     document.getElementById('boardMenu').value = boardId;
@@ -63,12 +63,16 @@ Code.changeBoard = function ()  {
     } else {
         search = search.replace(/\?/, '?board=' + newBoard + '&');
     }
+    if (!profile[newBoard]) {
+        newBoard = "none";
+    }
     profile["default"] = profile[newBoard][0];
 	document.getElementById("boardDescriptionSelector").selectedIndex = newBoard;
 	document.getElementById("boardDescriptionSelector").value = newBoard;
 	document.getElementById("boardSelected_span").textContent = profile["default"].description;
 	document.getElementById("portSelected_span").textContent = ' : ' + document.getElementById('serialMenu').options[document.getElementById('serialMenu').selectedIndex].value;
-	window.history.pushState({}, "blocklyduino", window.location.host + window.location.pathname + search);
+	// Keep the page address valid on any host (localhost, 127.0.0.1, or a website)
+	window.history.pushState({}, "blocklyduino", window.location.pathname + search);
 	// "reboot" elements
 	document.getElementById('overlayForModals').style.display = "none";
 	document.getElementById('boardListModal').classList.remove('show');

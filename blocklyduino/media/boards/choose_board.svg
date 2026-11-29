@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Choose a board">
+  <rect width="600" height="600" fill="#F3F8F8"/>
+  <g transform="translate(300 270)">
+    <rect x="-130" y="-95" width="260" height="190" rx="22" fill="#08282B"/>
+    <rect x="-62" y="-52" width="124" height="104" rx="10" fill="#0C3A3E" stroke="#00A99D" stroke-width="3"/>
+    <text x="0" y="12" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="44" font-weight="700" fill="#00A99D">?</text>
+    <g fill="#00A99D">
+      <rect x="-118" y="-70" width="18" height="8" rx="2"/><rect x="-118" y="-40" width="18" height="8" rx="2"/><rect x="-118" y="-10" width="18" height="8" rx="2"/><rect x="-118" y="20" width="18" height="8" rx="2"/><rect x="-118" y="50" width="18" height="8" rx="2"/>
+      <rect x="100" y="-70" width="18" height="8" rx="2"/><rect x="100" y="-40" width="18" height="8" rx="2"/><rect x="100" y="-10" width="18" height="8" rx="2"/><rect x="100" y="20" width="18" height="8" rx="2"/><rect x="100" y="50" width="18" height="8" rx="2"/>
+    </g>
+  </g>
+  <text x="300" y="440" text-anchor="middle" font-family="Space Grotesk,Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="700" fill="#08282B">Choose a board</text>
+  <text x="300" y="482" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="21" font-weight="500" fill="#5A7274">Pick your kit or board from the list</text>
+</svg>

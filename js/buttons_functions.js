@@ -182,13 +182,53 @@ Code.portsListModalHide = function(event) {
  **/
 Code.boardDescription = function() {
     var boardValue = document.getElementById("boardDescriptionSelector").value;
-    if (boardValue === '')
+    if (!boardValue || !profile[boardValue])
         boardValue = 'none';
-    document.getElementById("board_mini_picture").setAttribute("src", profile[boardValue][0]['picture']);
-    document.getElementById("board_connect").textContent = profile[boardValue][0]['usb'];
-    document.getElementById("board_cpu").textContent = profile[boardValue][0]['cpu'];
-    document.getElementById("board_voltage").textContent = profile[boardValue][0]['voltage'];
-    document.getElementById("board_inout").textContent = profile[boardValue][0]['inout'];
+    var board = profile[boardValue][0];
+    var details = board.details || {};
+    var familyNames = {
+        cairo: "Cairo Kits Family",
+        esp32: "ESP32 Family",
+        arduino: "Arduino Family"
+    };
+
+    // Picture (falls back to the "choose a board" image if a file is missing)
+    var picture = document.getElementById("board_mini_picture");
+    picture.onerror = function() {
+        picture.onerror = null;
+        picture.src = profile["none"][0].picture;
+    };
+    picture.setAttribute("src", board.picture);
+    picture.setAttribute("alt", board.name || board.description || "");
+
+    // Card text under the picture
+    document.getElementById("boardCardFamily").textContent = familyNames[board.family] || "";
+    document.getElementById("boardCardName").textContent = board.name || board.description || "";
+    document.getElementById("boardCardTagline").textContent = board.tagline || "";
+
+    // Details rows: fill each one, hide the rows that have no value
+    var rows = ["connect", "voltage", "voltage_normal", "voltage_maxi", "cpu", "speed",
+        "inout", "in_analog", "out_analog", "i_max_out", "i_max3", "i_max_5",
+        "flash", "sram", "eeprom", "features"];
+    rows.forEach(function(key) {
+        var label = document.getElementById("boardModal_" + key);
+        var value = document.getElementById("boardModal_" + key + "_span");
+        if (!label || !value) return;
+        var text = details[key] || "";
+        value.textContent = text;
+        var show = text !== "";
+        label.style.display = show ? "" : "none";
+        value.style.display = show ? "" : "none";
+        if (value.nextElementSibling && value.nextElementSibling.tagName === "BR")
+            value.nextElementSibling.style.display = show ? "" : "none";
+    });
+    if (MSG['boardModal_features'])
+        document.getElementById("boardModal_features").textContent = MSG['boardModal_features'];
+
+    // If the Details panel is open, resize it to fit the new content
+    var content = document.getElementById("collapsibleContent");
+    if (content && content.style.maxHeight)
+        content.style.maxHeight = content.scrollHeight + "px";
 };
 
 /**
@@ -427,11 +467,17 @@ Code.uploadCode = function(code, boardId, mode, callback) {
         "arduino_nano": "arduino:avr:nano:cpu=atmega328old",
         "arduino_uno": "arduino:avr:uno",
         "Cairo_Robot_Kit_ESP32S3": "esp32:esp32:esp32s3:CDCOnBoot=cdc",
-        "ESP32_To_Be_Added_In_The_Future": "esp32:esp32:esp32" //Normal ESP32 dev board
+        "esp32s3": "esp32:esp32:esp32s3",
+        "esp32": "esp32:esp32:esp32" //Normal ESP32 dev board
     };
 
-    // Use the selected board or default to nano for your current test
-    var selectedBoard = boardSpecs[boardId] || "arduino:avr:nano";
+    // Use the board's own Arduino CLI identifier from boards.json (upload_arg),
+    // then the list above as a backup.
+    var selectedBoard = (profile[boardId] && profile[boardId][0].upload_arg) || boardSpecs[boardId];
+    if (!selectedBoard || selectedBoard === "none") {
+        callback(400, "", "No board selected. Choose your board with 'List Boards' first.");
+        return;
+    }
     // Use the selected port from the COM List dropdown menu
     var selectedPort = document.getElementById("serialMenu").value;
 

@@ -1227,6 +1227,258 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
     color: var(--c-brand-700);
 }
 
+/* ---------- Boards list (board picker) ---------- */
+/* Layout: grouped list on the left, a board card (picture, family, name,
+   tagline) on the right, and a "Details" spec table underneath. The older
+   absolute positions are neutralised here, and the picture no longer zooms
+   or jumps when Details opens. */
+#boardListModal {
+    width: min(780px, 94vw);
+    height: auto;
+    left: calc(50% - min(390px, 47vw));
+}
+
+#boardListModal.show {
+    top: max(16px, calc(50% - 320px));
+}
+
+#boardListModal .modal-content {
+    max-height: calc(100vh - 2 * max(16px, 50vh - 320px));
+    overflow-y: auto;
+}
+
+#boardListModal .modal-body {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 18px;
+    align-items: stretch;
+    padding: 18px 18px 8px;
+}
+
+#boardListModal #hideSelectScrollbar {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+}
+
+#boardDescriptionSelector {
+    width: 100%;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 296px;
+    padding: 6px !important;
+    border: 0;
+    outline: none;
+    background: var(--c-surface);
+    overflow-y: auto;
+    font-family: var(--font-ui);
+    font-size: 14px;
+}
+
+#boardDescriptionSelector optgroup {
+    margin-top: 6px;
+    padding: 6px 8px 2px;
+    color: var(--c-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-style: normal;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+#boardDescriptionSelector option {
+    margin: 2px 0;
+    padding: 7px 10px !important;
+    border-radius: 8px;
+    color: var(--c-text);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+}
+
+#boardDescriptionSelector>option[value="none"] {
+    color: var(--c-muted);
+    font-weight: 500;
+}
+
+#boardDescriptionSelector option:hover {
+    background-color: var(--c-brand-50) !important;
+}
+
+#boardDescriptionSelector option:checked {
+    background: var(--c-brand) !important;
+    color: #fff !important;
+}
+
+/* Board card */
+#board_mini_picture_div {
+    grid-column: 2;
+    grid-row: 1;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+}
+
+#board_mini_picture {
+    display: block;
+    width: 100% !important;
+    height: 220px !important;
+    padding: 14px;
+    box-sizing: border-box;
+    object-fit: contain;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--c-border);
+}
+
+#boardCardInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 16px 14px;
+    background: var(--c-bg);
+    flex: 1;
+}
+
+#boardCardFamily {
+    align-self: flex-start;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--c-brand-100);
+    color: var(--c-brand-700);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+#boardCardFamily:empty {
+    display: none;
+}
+
+#boardCardName {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-text);
+}
+
+#boardCardTagline {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--c-muted);
+}
+
+/* Confirm button: a clear, full-width action under the list */
+#boardListModalDialogOkay {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    left: auto !important;
+    width: 250px;
+    margin: 4px 18px 14px !important;
+    padding: 10px 18px !important;
+    font-size: 15px !important;
+}
+
+#boardListModalDialogOkay::after {
+    content: "Use this board";
+    font-family: var(--font-ui);
+    font-weight: 700;
+}
+
+/* Details toggle */
+#boardListModal .collapsibleButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    font-family: var(--font-ui);
+}
+
+#boardListModal .collapsibleButton::after {
+    content: "";
+    order: -1;
+    float: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 2px 3px;
+    padding: 0;
+    border-right: 2px solid var(--c-brand);
+    border-bottom: 2px solid var(--c-brand);
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+
+#boardListModal .collapsibleButton.active::after {
+    transform: rotate(-135deg);
+    margin-bottom: -3px;
+}
+
+/* Details table: label | value */
+#boardListModal .collapsibleContent {
+    display: grid;
+    grid-template-columns: minmax(170px, 36%) 1fr;
+    padding: 0 18px;
+    background: var(--c-surface);
+    transition: max-height .25s ease;
+}
+
+#boardListModal .collapsibleContent br {
+    display: none !important;
+}
+
+#boardListModal .collapsibleContent>span {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-border);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+#boardListModal .collapsibleContent>span:not(.modalBoard_info) {
+    padding-right: 14px;
+    color: var(--c-muted);
+    font-weight: 600;
+}
+
+.modalBoard_info {
+    position: static !important;
+    left: auto !important;
+    color: var(--c-text);
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    #boardListModal .modal-body {
+        grid-template-columns: 1fr;
+    }
+
+    #board_mini_picture_div {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    #boardListModalDialogOkay {
+        width: auto;
+    }
+}
+
 /* Help + keyboard-map floating panels */
 .helpModal,
 #keyboard_nav {
