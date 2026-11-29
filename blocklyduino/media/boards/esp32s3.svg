@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="ESP32-S3 module">
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F6F7"/><stop offset=".55" stop-color="#C9D0D4"/><stop offset="1" stop-color="#E7EBED"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#08282B" flood-opacity=".28"/></filter>
+  </defs>
+  <rect width="600" height="600" fill="#FFFFFF"/>
+  <g filter="url(#sh)">
+    <rect x="70" y="40" width="460" height="510" rx="14" fill="#1A1F24"/>
+  </g>
+  <!-- antenna area -->
+  <path d="M110 70 H490 V120 H460 V88 H420 V120 H380 V88 H340 V120 H300 V88 H260 V120 H220 V88 H180 V120 H140 V88 H110 Z" fill="none" stroke="#3A444C" stroke-width="7" stroke-linejoin="round"/>
+  <rect x="58" y="150" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="176" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="202" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="228" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="254" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="280" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="306" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="332" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="358" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="384" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="410" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="436" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="462" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="58" y="488" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="150" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="176" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="202" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="228" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="254" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="280" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="306" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="332" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="358" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="384" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="410" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="436" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="462" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="520" y="488" width="22" height="12" rx="2" fill="#D4B46A"/><rect x="150" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="178" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="206" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="234" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="262" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="290" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="318" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="346" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="374" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="402" y="532" width="12" height="22" rx="2" fill="#D4B46A"/><rect x="430" y="532" width="12" height="22" rx="2" fill="#D4B46A"/>
+  <!-- metal shield -->
+  <rect x="104" y="146" width="392" height="372" rx="10" fill="url(#shield)" stroke="#AEB7BC" stroke-width="2"/>
+  <rect x="118" y="160" width="364" height="344" rx="6" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="2"/>
+  <text x="300" y="300" text-anchor="middle" font-family="Space Grotesk,Inter,Segoe UI,Arial,sans-serif" font-size="58" font-weight="700" fill="#5B666D">ESP32-S3</text>
+  <text x="300" y="346" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="600" fill="#7A858B" letter-spacing="3">WI-FI · BLUETOOTH LE</text>
+  <circle cx="452" cy="476" r="9" fill="#8C979D"/>
+</svg>

@@ -294,16 +294,11 @@
                 <form id="options">
                     <select id="boardMenu" style='display:none'>
                             <option value="none" selected="selected">...</option>
-                            <option value="arduino_leonardo">Arduino Leonardo</option>
-                            <option value="arduino_mega">Arduino Mega</option>
-                            <option value="arduino_micro">Arduino Micro</option>
-                            <option value="arduino_mini">Arduino Mini</option>
-                            <option value="arduino_nano">Arduino Nano</option>
-                            <option value="arduino_pro8">Arduino Pro Mini 3.3V</option>
-                            <option value="arduino_pro16">Arduino Pro Mini 5V</option>
+                            <option value="Cairo_Robot_Kit_ESP32S3">Cairo Robot Kit</option>
+                            <option value="esp32s3">ESP32-S3</option>
+                            <option value="esp32">ESP32</option>
                             <option value="arduino_uno">Arduino Uno</option>
-                            <option value="arduino_yun">Arduino Yùn</option>
-                            <option value="lilypad">LilyPad</option>
+                            <option value="arduino_nano">Arduino Nano</option>
                         </select>
                     <br>
                     <span id="languageSpan" class="UIText">...</span>
@@ -498,23 +493,26 @@
             </div>
             <div class="modal-body">
                 <div id="board_mini_picture_div">
-                    <img id="board_mini_picture" />
+                    <img id="board_mini_picture" alt="" src="./blocklyduino/media/boards/choose_board.svg" />
+                    <div id="boardCardInfo">
+                        <span id="boardCardFamily"></span>
+                        <span id="boardCardName"></span>
+                        <span id="boardCardTagline"></span>
+                    </div>
                 </div>
                 <div id="hideSelectScrollbar">
-                    <select id="boardDescriptionSelector" size="11" onchange="Code.boardDescription()">
-                            <optgroup label="C / C++">
-                                <option value="none" >...</option>
-                            	<option value="arduino_leonardo">Arduino Léonardo</option>
-                            	<option value="arduino_mega">Arduino Mega</option>
-                            	<option value="arduino_micro">Arduino Micro</option>
-                            	<option value="arduino_mini">Arduino Mini</option>
-                            	<option value="arduino_nano">Arduino Nano</option>
-                            	<option value="arduino_pro8">Arduino Pro Mini 3.3V</option>
-                            	<option value="arduino_pro16">Arduino Pro Mini 5V</option>
-                            	<option value="arduino_uno">Arduino Uno</option>
-                            	<option value="arduino_yun">Arduino Yùn</option>
-                            	<option value="lilypad">LilyPad</option>
+                    <select id="boardDescriptionSelector" size="10" onchange="Code.boardDescription()">
+                            <option value="none">Choose a board…</option>
+                            <optgroup label="Cairo Kits Family">
                                 <option value="Cairo_Robot_Kit_ESP32S3">Cairo Robot Kit</option>
+                            </optgroup>
+                            <optgroup label="ESP32 Family">
+                                <option value="esp32s3">ESP32-S3</option>
+                                <option value="esp32">ESP32</option>
+                            </optgroup>
+                            <optgroup label="Arduino Family">
+                                <option value="arduino_uno">Arduino Uno</option>
+                                <option value="arduino_nano">Arduino Nano</option>
                             </optgroup>
                         </select>
                 </div>
@@ -539,6 +537,7 @@
                 <span id="boardModal_flash"></span><span id="boardModal_flash_span" class="modalBoard_info">...</span><br>
                 <span id="boardModal_sram"></span><span id="boardModal_sram_span" class="modalBoard_info">...</span><br>
                 <span id="boardModal_eeprom"></span><span id="boardModal_eeprom_span" class="modalBoard_info">...</span><br>
+                <span id="boardModal_features">Highlights</span><span id="boardModal_features_span" class="modalBoard_info">...</span><br>
             </div>
         </div>
     </div>
