@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="406" viewBox="0 0 1280 406" role="img" aria-label="Cairo Coding Playground colour palette">
+<rect width="1280" height="406" rx="20" fill="#FFFFFF"/>
+<rect x="0.5" y="0.5" width="1279" height="405" rx="20" fill="none" stroke="#DAE6E5"/>
+<g font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif">
+<text x="40" y="34" font-size="13" font-weight="700" letter-spacing="2" fill="#5A7274">BRAND</text>
+<rect x="40" y="48" width="134" height="78" rx="14" fill="#00A99D"/>
+<text x="54" y="82" font-size="16" font-weight="700" fill="#FFFFFF">Teal</text>
+<text x="54" y="104" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#00A99D</text>
+<rect x="188" y="48" width="134" height="78" rx="14" fill="#08282B"/>
+<text x="202" y="82" font-size="16" font-weight="700" fill="#FFFFFF">Ink</text>
+<text x="202" y="104" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#08282B</text>
+<rect x="336" y="48" width="134" height="78" rx="14" fill="#0C3A3E"/>
+<text x="350" y="82" font-size="16" font-weight="700" fill="#FFFFFF">Ink 2</text>
+<text x="350" y="104" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#0C3A3E</text>
+<rect x="484" y="48" width="134" height="78" rx="14" fill="#FF6A3D"/>
+<text x="498" y="82" font-size="16" font-weight="700" fill="#FFFFFF">Coral</text>
+<text x="498" y="104" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#FF6A3D</text>
+<rect x="632" y="48" width="134" height="78" rx="14" fill="#F3F8F8" stroke="#DAE6E5" stroke-width="1"/>
+<text x="646" y="82" font-size="16" font-weight="700" fill="#08282B">Mist</text>
+<text x="646" y="104" font-size="13" font-weight="500" fill="#08282B" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#F3F8F8</text>
+<text x="40" y="160" font-size="13" font-weight="700" letter-spacing="2" fill="#5A7274">BUILT-IN BLOCKS</text>
+<rect x="40" y="174" width="134" height="78" rx="14" fill="#5367D6"/>
+<text x="54" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Logic</text>
+<text x="54" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#5367D6</text>
+<rect x="188" y="174" width="134" height="78" rx="14" fill="#1E9E6A"/>
+<text x="202" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Loops</text>
+<text x="202" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#1E9E6A</text>
+<rect x="336" y="174" width="134" height="78" rx="14" fill="#2B8FD9"/>
+<text x="350" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Math</text>
+<text x="350" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#2B8FD9</text>
+<rect x="484" y="174" width="134" height="78" rx="14" fill="#C4700F"/>
+<text x="498" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Text</text>
+<text x="498" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#C4700F</text>
+<rect x="632" y="174" width="134" height="78" rx="14" fill="#B04FB0"/>
+<text x="646" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Lists</text>
+<text x="646" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#B04FB0</text>
+<rect x="780" y="174" width="134" height="78" rx="14" fill="#E0573F"/>
+<text x="794" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Colour</text>
+<text x="794" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#E0573F</text>
+<rect x="928" y="174" width="134" height="78" rx="14" fill="#D6457E"/>
+<text x="942" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Variables</text>
+<text x="942" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#D6457E</text>
+<rect x="1076" y="174" width="134" height="78" rx="14" fill="#8A55D4"/>
+<text x="1090" y="208" font-size="16" font-weight="700" fill="#FFFFFF">Functions</text>
+<text x="1090" y="230" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#8A55D4</text>
+<text x="40" y="286" font-size="13" font-weight="700" letter-spacing="2" fill="#5A7274">CAIRO ROBOT BLOCKS</text>
+<rect x="40" y="300" width="134" height="78" rx="14" fill="#00968B"/>
+<text x="54" y="334" font-size="16" font-weight="700" fill="#FFFFFF">Motors</text>
+<text x="54" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#00968B</text>
+<rect x="188" y="300" width="134" height="78" rx="14" fill="#0B93AE"/>
+<text x="202" y="334" font-size="16" font-weight="700" fill="#FFFFFF">Servo</text>
+<text x="202" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#0B93AE</text>
+<rect x="336" y="300" width="134" height="78" rx="14" fill="#E5672C"/>
+<text x="350" y="334" font-size="16" font-weight="700" fill="#FFFFFF">LEDs</text>
+<text x="350" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#E5672C</text>
+<rect x="484" y="300" width="134" height="78" rx="14" fill="#3D7BE0"/>
+<text x="498" y="334" font-size="16" font-weight="700" fill="#FFFFFF">Sensors</text>
+<text x="498" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#3D7BE0</text>
+<rect x="632" y="300" width="134" height="78" rx="14" fill="#7B5BD1"/>
+<text x="646" y="334" font-size="16" font-weight="700" fill="#FFFFFF">Time</text>
+<text x="646" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#7B5BD1</text>
+<rect x="780" y="300" width="134" height="78" rx="14" fill="#C94A87"/>
+<text x="794" y="334" font-size="16" font-weight="700" fill="#FFFFFF">Display</text>
+<text x="794" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#C94A87</text>
+<rect x="928" y="300" width="134" height="78" rx="14" fill="#5A6C7D"/>
+<text x="942" y="334" font-size="16" font-weight="700" fill="#FFFFFF">Serial</text>
+<text x="942" y="356" font-size="13" font-weight="500" fill="#FFFFFF" fill-opacity="0.85" font-family="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace">#5A6C7D</text>
+</g>
+</svg>
