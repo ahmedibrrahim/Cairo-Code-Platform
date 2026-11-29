@@ -6,7 +6,7 @@
 
 var MSG = {
     title: "BDuino",
-    appName: "BlocklyDuino",
+    appName: "Cairo Coding Playground - Developed with ❤️ by Makesomestuff.org",
     blocks: "Bausteine",
     prog: "Program",
     catLogic: "Logik",
@@ -38,12 +38,13 @@ var MSG = {
     saveCodeButton_span: "Export Code",
     newButton_span: "New project",
     save_span: "Save file name?",
-    saveXMLButton_span: "Save to BlocklyDuino file",
-    loadXMLfakeButton_span: "Load BlocklyDuino file",
+    saveXMLButton_span: "Save as Cairo Code file",
+    loadXMLfakeButton_span: "Load Cairo Code file",
     loadXML_span: "Replace existing blocks?\n'Cancel' will merge.",
     loadXML_error_span: "Error parsing XML:\n",
-    resetButton_span: "Reset BlocklyDuino",
-    resetQuestion_span: "Reset BlocklyDuino and",
+    resetButton_span: "Reset Cairo Code",
+    resetQuestion_span: "Reset Cairo Code and",
+    resetWarning_span: "Deine gespeicherten Einstellungen werden ebenfalls gelöscht. Dies kann nicht rückgängig gemacht werden.",
     helpButton_span: "About",
     helpModalSpan_title: "Help - About",
     helpModalSpan_text:

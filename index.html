@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="google" value="notranslate">
     <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
-    <title>blocklyduino</title>
+    <title>Cairo Coding Playground · Make Some Stuff</title>
     <link rel="icon" type="image/png" href="./blocklyduino/media/MSS_Small_Logo.png" />
     <link rel="stylesheet" href="./css/font_awesome_all.min.css" />
     <link rel="stylesheet" href="./css/keyboard_nav.css" />
@@ -105,10 +105,13 @@
                                 <i class="fas fa-redo-alt"></i>
                             </span>
                         </button>
-                        <button id="toolsButton" class="iconButtons" onclick="document.getElementById('toolsPopup').style.display = 'block';document.getElementById('toolsButton').classList.toggle('active');">
+                        <!-- COMING SOON. To turn Tools back on, remove the "is-soon" class, aria-disabled and the badge,
+                             and restore: onclick="document.getElementById('toolsPopup').style.display = 'block';document.getElementById('toolsButton').classList.toggle('active');" -->
+                        <button id="toolsButton" class="iconButtons is-soon" aria-disabled="true">
                             <span id="toolsButton_span">
                                 <i class="fas fa-toolbox"></i>
                             </span>
+                            <span class="soon-badge"><span class="soon-long">Coming soon</span><span class="soon-short">Soon</span></span>
                         </button>
                         <div id="toolsPopup" class="popup_bckgrd" style="display:none" onclick="document.getElementById('toolsPopup').style.display = 'none';document.getElementById('toolsButton').classList.toggle('active');">
                             <div id="buttonsToolsPopup" class="menu_div">
@@ -154,10 +157,13 @@
                                 </div>
                             </div>
                         </div>
-                        <button id="iotConnectButton" class="iconButtons" onclick="document.getElementById('iotPopup').style.display = 'block';document.getElementById('iotConnectButton').classList.toggle('active');">
+                        <!-- COMING SOON. To turn Servers back on, remove the "is-soon" class, aria-disabled and the badge,
+                             and restore: onclick="document.getElementById('iotPopup').style.display = 'block';document.getElementById('iotConnectButton').classList.toggle('active');" -->
+                        <button id="iotConnectButton" class="iconButtons is-soon" aria-disabled="true">
                             <span id="iotConnectButton_span">
                                 <i class="fas fa-link"></i>
                             </span>
+                            <span class="soon-badge"><span class="soon-long">Coming soon</span><span class="soon-short">Soon</span></span>
                         </button>
                         <div id="iotPopup" class="popup_bckgrd" style="display:none" onclick="document.getElementById('iotPopup').style.display = 'none';document.getElementById('iotConnectButton').classList.toggle('active');">
                             <div id="buttonsIotPopup" class="menu_div">
@@ -268,6 +274,7 @@
     <div id="helpModal" class="helpModal">
         <div id="helpModal_header">
             <span id="helpModalSpan_title"></span>
+            <button type="button" id="helpModalClose" aria-label="Close" title="Close" onclick="toggleDisplayHelpModal()">&times;</button>
         </div>
         <div id="helpModal_text">
             <span id="helpModalSpan_text"></span>
@@ -307,12 +314,12 @@
                     <br>
                     <span id="interfaceColorSpan" class="UIText">...</span>
                     <select id="interfaceColorMenu">
-                            <option value="arduino" selected="selected">blocklyduino2</option>
+                            <option value="arduino" selected="selected">Cairo</option>
                         </select>
                     <br>
                     <span id="codeEditorColorSpan" class="UIText">...</span>
                     <select id="codeEditorColorMenu">
-                            <option value="arduino" selected="selected">blocklyduino2</option>
+                            <option value="arduino" selected="selected">Cairo</option>
                         </select>
                     <br>
                     <br>
@@ -600,7 +607,8 @@
 <script src="./js/dialog.js"></script>
 <script src="./js/renderingConstant.js"></script>
 <script src="./js/toolbox.js"></script>
-<script src="./@blockly/demos/custom-dialogs/custom-dialog.js"></script>
+<script src="./js/cairo_dialog.js"></script>
+<script src="./js/cairo_help.js"></script>
 <!-- blocklyduino libraries of external functions -->
 <script src="./js/ace/ace.js" charset="utf-8"></script>
 <script src="./js/ace/ext-language_tools.js"></script>
@@ -646,6 +654,7 @@
 <script src="./blocklyduino/themes/themes_categories.js" async></script>
 <script src="./blocklyduino/themes/themes_components_override.js" async></script>
 <script src="./blocklyduino/themes/cairo_theme.js" async></script>
+<script src="./js/cairo_ui.js" defer></script>
 <script>
     ace.require("ace/ext/language_tools");
     var editor = ace.edit("content_code");

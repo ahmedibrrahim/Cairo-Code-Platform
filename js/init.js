@@ -338,7 +338,7 @@ Code.initLanguage = function() {
     document.getElementById('lateral-panel-setup-label').title = MSG['setup_sideButton_span'];
     document.getElementById('helpButton').title = MSG['helpButton_span'];
     document.getElementById('helpModalSpan_title').innerHTML = MSG['helpModalSpan_title'];
-    document.getElementById('helpModalSpan_text').innerHTML = MSG['helpModalSpan_text'];
+    document.getElementById('helpModalSpan_text').innerHTML = (typeof CAIRO_HELP_HTML !== 'undefined') ? CAIRO_HELP_HTML : MSG['helpModalSpan_text'];
     document.getElementById('copyCodeButton').title = MSG['copyCodeButton_span'];
     document.getElementById('keyMappingModalSpan').textContent = MSG['keyMappingModalSpan'];
     document.getElementById('detailedCompilation_span').textContent = MSG['detailedCompilation_span'];
