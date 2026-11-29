@@ -209,7 +209,8 @@ Code.boardDescription = function() {
     // Details rows: fill each one, hide the rows that have no value
     var rows = ["connect", "voltage", "voltage_normal", "voltage_maxi", "cpu", "speed",
         "inout", "in_analog", "out_analog", "i_max_out", "i_max3", "i_max_5",
-        "flash", "sram", "eeprom", "features"];
+        "flash", "sram", "eeprom", "features"
+    ];
     rows.forEach(function(key) {
         var label = document.getElementById("boardModal_" + key);
         var value = document.getElementById("boardModal_" + key + "_span");
@@ -467,7 +468,7 @@ Code.uploadCode = function(code, boardId, mode, callback) {
         "arduino_nano": "arduino:avr:nano:cpu=atmega328old",
         "arduino_uno": "arduino:avr:uno",
         "Cairo_Robot_Kit_ESP32S3": "esp32:esp32:esp32s3:CDCOnBoot=cdc",
-        "esp32s3": "esp32:esp32:esp32s3",
+        "esp32s3": "esp32:esp32:esp32s3:CDCOnBoot=cdc",
         "esp32": "esp32:esp32:esp32" //Normal ESP32 dev board
     };
 
