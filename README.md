@@ -48,7 +48,7 @@ It's made for young learners and complete beginners. Instead of typing C++, they
 <td width="33%" valign="top">
 
 ### ⚡ One-click upload
-**Verify** and **Upload** buttons compile the generated sketch and flash it to the robot or board through a small local backend powered by the **Arduino CLI**.
+**Verify** and **Upload** buttons compile the generated sketch and flash it to the robot or board through the free **[Cairo Code Agent](https://github.com/ahmedibrrahim/Cairo-Code-Agent)** desktop app, powered by the **Arduino CLI**.
 
 </td>
 <td width="33%" valign="top">
@@ -68,7 +68,7 @@ A fully redesigned interface: branded theme, labelled toolbar, an illustrated bo
 | **Choosing a board** | A plain list | A board picker grouped by family, with illustrations and full specs |
 | **Blocks** | One shared list for every board | Each board gets its own toolbox, with pins, ranges and libraries that match it |
 | **Getting code onto the board** | Copy the sketch into the Arduino IDE | **Verify** and **Upload** directly from the page |
-| **Choosing a port** | Done in the Arduino IDE | **List COM Port** button, filled in by the local backend |
+| **Choosing a port** | Done in the Arduino IDE | **List COM Port** button, filled in by Cairo Code Agent |
 | **Generated code** | Pin-level Arduino calls | Readable calls such as `Cairo.driveMotor(1, 1, 80)` on the Cairo kit, and commented, beginner-friendly code on Arduino and ESP32 |
 | **Feedback** | None (the IDE handles it) | Success and error popups, a console panel, and a live serial monitor |
 | **Interface** | Classic BlocklyDuino UI | Redesigned Make Some Stuff theme |
@@ -86,7 +86,7 @@ Pick a board with **List Boards**. Boards are grouped into families, and each on
 | Family | Board | Toolbox | Arduino CLI board ID |
 |---|---|---|---|
 | **Cairo Kits** | Cairo Robot Kit | Cairo Robot Kit V1 | `esp32:esp32:esp32s3:CDCOnBoot=cdc` |
-| **ESP32** | ESP32-S3 (e.g. ESP32-S3-DevKitC-1) | ESP32-S3 | `esp32:esp32:esp32s3` |
+| **ESP32** | ESP32-S3 (e.g. ESP32-S3-DevKitC-1) | ESP32-S3 | `esp32:esp32:esp32s3:CDCOnBoot=cdc` |
 | **ESP32** | ESP32 (e.g. ESP32-DevKitC) | ESP32 | `esp32:esp32:esp32` |
 | **Arduino** | Arduino Uno | Arduino | `arduino:avr:uno` |
 | **Arduino** | Arduino Nano | Arduino | `arduino:avr:nano:cpu=atmega328old` |
@@ -103,13 +103,13 @@ A web page can't compile firmware or talk to a USB device on its own, so the pla
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#D5F1EE','primaryTextColor':'#08282B','primaryBorderColor':'#00A99D','lineColor':'#0C3A3E'}}}%%
 flowchart LR
     A["🧩 <b>Blocks</b><br/>in the browser"] --> B["⚙️ <b>Code generator</b><br/>Arduino .ino sketch"]
-    B -->|"Verify / Upload"| C["🖥️ <b>Local backend</b><br/>Node.js · localhost:3000"]
+    B -->|"Verify / Upload"| C["🖥️ <b>Cairo Code Agent</b><br/>desktop app · 127.0.0.1"]
     C --> D["🔧 <b>Arduino CLI</b><br/>compile + flash"]
     D -->|"USB"| E["🤖 <b>Your board</b><br/>Cairo Kit · ESP32 · Arduino"]
 ```
 
 1. **The frontend** (this repository) is the block editor and code generator. It runs entirely in the browser.
-2. **The local backend** runs on the learner's computer. It receives the sketch, calls the **Arduino CLI** to compile it for the selected board, and flashes it over USB.
+2. **[Cairo Code Agent](https://github.com/ahmedibrrahim/Cairo-Code-Agent)** is a desktop app on the learner's computer (Windows, macOS, Linux). It bundles the **Arduino CLI** and the libraries, compiles the sketch for the selected board, and flashes it over USB. It can also run this playground offline in its own window.
 3. **On the Cairo Robot Kit**, the `CairoRobot` Arduino library holds the real hardware code. Blocks only generate short, readable calls, so the library can be improved at any time without touching the blocks.
 4. **On Arduino and ESP32 boards**, the blocks write plain Arduino code with a few small, commented helper functions, so learners can read exactly what their program does.
 
@@ -226,26 +226,27 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 
 - **Verify Code** compiles the sketch and reports whether it is correct, without touching the robot.
 - **Upload** compiles and flashes the program to the board.
-- **List COM Port** asks the backend which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means.
+- **List COM Port** asks Cairo Code Agent which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means.
 - **Status popups** say clearly whether a step succeeded or failed, and the console panel shows the output.
-- **Serial Monitor** streams the robot's serial output into the page in real time, with Start and Stop.
-- If the backend isn't running, or no board is selected yet, the platform says so in plain language instead of failing silently.
+- **Serial Monitor** streams the robot's serial output into the page in real time, with Start and Stop. It pauses by itself during an upload and comes back afterwards.
+- If Cairo Code Agent isn't running, the platform says so and links to the download. If no board or port is selected yet, it says that too, in plain language.
 
 <details>
-<summary><b>For developers: the backend contract</b></summary>
+<summary><b>For developers: talking to Cairo Code Agent</b></summary>
 
 <br>
 
-The frontend talks to the local backend on `http://localhost:3000`:
+[`js/cairo_agent.js`](js/cairo_agent.js) finds the agent: in the agent's own window it is the same address; on a website it checks ports **47320–47329** on `127.0.0.1` and remembers the one that answers.
 
 | Call | Purpose |
 |---|---|
-| `GET /list-ports` | Returns the serial ports of connected boards |
-| `POST /upload` | Body: `{ code, board, mode, port }`. `mode` is `"verify"` (compile only) or `"upload"` (compile and flash). Responds `200` on success, `500` on a compile or upload failure |
-| Socket.IO `start-monitor` / `stop-monitor` | Start or stop reading a serial port (`{ port }`) |
-| Socket.IO `serial-data` | Server-to-page stream of serial output |
+| `GET /api/health` | Confirms it's the agent, and whether its tools are ready |
+| `GET /api/list-ports` | Returns the serial ports of connected boards |
+| `POST /api/upload` | Body: `{ code, board, mode, port }`. `mode` is `"verify"` (compile only) or `"upload"` (compile and flash). `200` on success; `500` on a compile or upload failure, with a plain-language tip in the `X-Cairo-Hint` header; `409` busy; `503` still installing |
+| Socket.IO `start-monitor` / `stop-monitor` | Start or stop reading a serial port (`{ port, baud }`) |
+| Socket.IO `serial-data` · `monitor-state` | Serial output, and monitor start / pause / stop events |
 
-Each board's Arduino CLI identifier is its `upload_arg` in `blocklyduino/js/boards.json` (see [Supported boards](#supported-boards)), and the frontend sends it to the backend as `board`.
+The Socket.IO client script is loaded from the agent itself. Each board's Arduino CLI identifier is its `upload_arg` in `blocklyduino/js/boards.json` (see [Supported boards](#supported-boards)), and the frontend sends it to the agent as `board`. The agent only accepts web pages from `https://makesomestuff.org`, its own offline copy, and VS Code Live Server on port 5500. The full API is in the [agent's README](https://github.com/ahmedibrrahim/Cairo-Code-Agent#for-developers).
 
 </details>
 
@@ -302,19 +303,7 @@ The frontend is a static website, so any simple web server will do.
 2. Open the folder in **VS Code** and start it with the **Live Server** extension (or serve the folder with any static server).
 3. Open the page in **Chrome** or **Edge**.
 
-Blocks and code generation work right away. To **Verify** and **Upload**, you also need:
-
-- The Cairo **local backend** running on `localhost:3000` (`node server.js`).
-- The **Arduino CLI** with the board cores installed:
-  ```bash
-  arduino-cli core install esp32:esp32   # Cairo Robot Kit, ESP32, ESP32-S3
-  arduino-cli core install arduino:avr   # Arduino Uno, Nano
-  ```
-- The libraries the blocks use:
-  ```bash
-  arduino-cli lib install Servo ESP32Servo   # servo blocks on Arduino / ESP32
-  ```
-- The **`CairoRobot`** Arduino library for the Cairo Robot Kit, because its sketches include `<CairoRobot.h>`.
+Blocks and code generation work right away. To **Verify** and **Upload**, install and start **[Cairo Code Agent](https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases/latest)**. It brings the Arduino CLI, the ESP32 and Arduino board tools, and the `CairoRobot`, `TFT_eSPI`, `ESP32Servo` and `Servo` libraries. The agent accepts pages served by Live Server on `http://127.0.0.1:5500` (or `localhost:5500`).
 
 <details>
 <summary><b>Where things live in this repository</b></summary>
@@ -336,6 +325,7 @@ Blocks and code generation work right away. To **Verify** and **Upload**, you al
 | `blocklyduino/media/boards/` | The board illustrations |
 | `js/cairo_dialog.js` · `js/cairo_help.js` | The Cairo dialogs and the About & Help content |
 | `js/buttons_functions.js` | Verify, upload, port list and serial monitor wiring |
+| `js/cairo_agent.js` | Finds the Cairo Code Agent app on this computer |
 | `docs/images/` | Images used in this README |
 
 Everything else is BlocklyDuino v2, Blockly and their dependencies.
@@ -358,7 +348,7 @@ Everything else is BlocklyDuino v2, Blockly and their dependencies.
 ## Roadmap
 
 - [x] **ESP32 and Arduino boards** alongside the Cairo Robot Kit, each with its own blocks
-- [ ] **Desktop app** that bundles the backend, the Arduino CLI and the board cores, so learners install one app and nothing else
+- [x] **[Cairo Code Agent](https://github.com/ahmedibrrahim/Cairo-Code-Agent)**, a desktop app that bundles the Arduino CLI, the board cores and the libraries, so learners install one app and nothing else
 - [ ] **Publish the platform** on [makesomestuff.org](https://makesomestuff.org)
 - [ ] **More Cairo Kits** in the Cairo Kits family
 - [ ] **More languages** (the interface is English-only for now)
