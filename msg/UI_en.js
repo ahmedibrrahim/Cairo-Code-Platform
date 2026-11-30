@@ -96,7 +96,7 @@ var MSG = {
     themeBwSpan: "Black & White",
     compilationInProgress: "Board",
     keyMappingModalSpan: "Set key mappings",
-    detailedCompilation_span: "Detailed compilation verbose",
+    detailedCompilation_span: "Detailed compilation",
     CLI_title_span: "compiler management",
     installBoard_title_span: "board install to CLI",
     searchlLib_title_span: "search for a library",

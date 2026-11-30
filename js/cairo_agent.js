@@ -114,6 +114,10 @@ var CairoAgent = (function() {
         find: find,
         socket: socket,
         isAgentPage: isAgentPage,
+        /** Does the agent found by find() have this feature (e.g. 'build-stream')? */
+        supports: function(feature) {
+            return !!(found && found.info && Array.isArray(found.info.features) && found.info.features.indexOf(feature) !== -1);
+        },
         /** Full address of an agent API path, e.g. url('/api/upload'). Call after find(). */
         url: function(p) { return found ? found.url + p : null; }
     };

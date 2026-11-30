@@ -254,6 +254,13 @@
                             <div id="checkDetails">
                                 <input type="checkbox" name="detailedCompilation" id="detailedCompilation" />
                                 <span id="detailedCompilation_span"> </span>
+                                <!-- Verify / Upload progress (filled by Code.progress in js/buttons_functions.js) -->
+                                <div id="cairoProgress" class="cairo-progress" role="status" aria-live="polite" hidden>
+                                    <div class="cairo-progress-bar"><div id="cairoProgressFill" class="cairo-progress-fill"></div></div>
+                                    <span id="cairoProgressPct" class="cairo-progress-pct"></span>
+                                    <span id="cairoProgressLabel" class="cairo-progress-label"></span>
+                                    <span id="cairoProgressTime" class="cairo-progress-time"></span>
+                                </div>
                             </div>
                             <div id="infoBoardPort">
                                 <span id="boardSelected_span"> </span>
