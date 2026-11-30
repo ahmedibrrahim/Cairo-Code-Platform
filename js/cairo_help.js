@@ -30,7 +30,7 @@ var CAIRO_HELP_HTML =
     '  <li><b>Verify Code</b> to check that your program compiles.</li>' +
     '  <li><b>Upload</b> to send it to your board, then open the <b>Serial Monitor</b> to see its messages.</li>' +
     '</ol>' +
-    '<p class="ch-note">Verify, Upload and the Serial Monitor need the Cairo local server running on your computer.</p>' +
+    '<p class="ch-note">Verify, Upload and the Serial Monitor need the free <a href="https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases/latest" target="_blank" rel="noopener">Cairo Code Agent</a> app running on your computer. Watch each step in the progress bar and the output panel under the code.</p>' +
 
     // ---------- What's new ----------
     '<h3>What Make Some Stuff added</h3>' +

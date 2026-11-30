@@ -2409,3 +2409,81 @@ select:not([size]):not([multiple]):focus-visible {
 .mssLed .blocklyCheckbox {
     display: none !important;
 }
+
+/* ------------------------------------------------------------------ */
+/* Verify / Upload progress bar (in the bar under the code panel)       */
+/* ------------------------------------------------------------------ */
+#checkDetails {
+    min-width: 0;
+    flex: 1;
+}
+
+.cairo-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-left: 10px;
+    padding-left: 12px;
+    padding-right: 10px;
+    border-left: 1px solid var(--c-ink-3);
+    background: var(--c-ink);          /* covers the resize grip while a job runs */
+    color: #DDF4F1;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.cairo-progress[hidden] {
+    display: none;
+}
+
+.cairo-progress-bar {
+    flex: none;
+    width: 140px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    overflow: hidden;
+}
+
+.cairo-progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--c-brand);
+    transition: width .35s ease-out;   /* moves only when the agent reports progress: no animation loop */
+}
+
+.cairo-progress.is-done .cairo-progress-fill {
+    background: #5EE3B0;
+}
+
+.cairo-progress.is-failed .cairo-progress-fill {
+    background: var(--c-accent);
+}
+
+.cairo-progress-pct {
+    flex: none;
+    min-width: 32px;
+    font-family: var(--font-mono);
+    color: #9FE3DC;
+}
+
+.cairo-progress-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cairo-progress-time {
+    flex: none;
+    font-family: var(--font-mono);
+    color: rgba(255, 255, 255, .55);
+}
+
+/* Verify / Upload buttons while a job runs */
+#verifyButton.is-busy,
+#uploadButton.is-busy {
+    opacity: .6;
+    cursor: progress;
+}

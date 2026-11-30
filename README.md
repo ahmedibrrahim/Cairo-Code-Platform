@@ -227,7 +227,8 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 - **Verify Code** compiles the sketch and reports whether it is correct, without touching the robot.
 - **Upload** compiles and flashes the program to the board.
 - **List COM Port** asks Cairo Code Agent which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means.
-- **Status popups** say clearly whether a step succeeded or failed, and the console panel shows the output.
+- **Live progress:** a progress bar under the code panel shows each step (finding libraries, compiling, writing to the board) with a percentage and the time so far, while the output panel fills in live. Tick **Detailed compilation** to see every compiler command.
+- **Status popups** say clearly whether a step succeeded or failed.
 - **Serial Monitor** streams the robot's serial output into the page in real time, with Start and Stop. It pauses by itself during an upload and comes back afterwards.
 - If Cairo Code Agent isn't running, the platform says so and links to the download. If no board or port is selected yet, it says that too, in plain language.
 
@@ -242,6 +243,7 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 |---|---|
 | `GET /api/health` | Confirms it's the agent, and whether its tools are ready |
 | `GET /api/list-ports` | Returns the serial ports of connected boards |
+| `POST /api/build` | Same body plus `verbose`; streams progress and output lines while it works (used when the agent supports it) |
 | `POST /api/upload` | Body: `{ code, board, mode, port }`. `mode` is `"verify"` (compile only) or `"upload"` (compile and flash). `200` on success; `500` on a compile or upload failure, with a plain-language tip in the `X-Cairo-Hint` header; `409` busy; `503` still installing |
 | Socket.IO `start-monitor` / `stop-monitor` | Start or stop reading a serial port (`{ port, baud }`) |
 | Socket.IO `serial-data` · `monitor-state` | Serial output, and monitor start / pause / stop events |

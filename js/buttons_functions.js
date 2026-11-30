@@ -446,57 +446,143 @@ function showCairoToast(type, title, message, duration, action) {
  * Arduino IDE / CLI with the verify action.
  */
 Code.verifyCodeFile = function() {
-    var code = Blockly.Arduino.workspaceToCode(Code.workspace);
-    var boardId = Code.getStringParamFromUrl('board', '');
-
-    var pendingToast = showCairoToast('info', 'Verifying Program', 'Checking your program for errors...', 0);
-
-    Code.uploadCode(code, boardId, 'verify',
-        function(status, response, errorInfo) {
-            if (pendingToast) pendingToast.dismiss();
-            Code.showOutput(response);
-
-            if (status == 200) {
-                showCairoToast('success', 'Program Verified', 'Your program has no errors.');
-            } else if (status === 0) {
-                Code.showAgentMissing();
-            } else {
-                showCairoToast('error', 'Verification Failed', errorInfo || 'Check the output panel below.');
-            }
-        });
+    Code.runJob('verify');
 };
 
-/**
- * Creates an INO file containing the Arduino code from the Blockly workspace
- * and posts it to http://127.0.0.1/upload/ which will pass it to the
- * Arduino IDE / CLI with the upload action.
- */
+/** Compiles the program and sends it to the board through Cairo Code Agent. */
 Code.uploadCodeFile = function() {
-    var code = Blockly.Arduino.workspaceToCode(Code.workspace);
-    var boardId = Code.getStringParamFromUrl('board', '');
-
     var selectedPort = document.getElementById("serialMenu").value;
     if (!selectedPort || selectedPort === 'none') {
         showCairoToast('error', 'No port selected', "Plug in your board, then choose its port with 'List COM Port'.");
         return;
     }
-
-    var pendingToast = showCairoToast('info', 'Uploading Program', 'Sending your program to the board...', 0);
-
-    Code.uploadCode(code, boardId, 'upload',
-        function(status, response, errorInfo) {
-            if (pendingToast) pendingToast.dismiss();
-            Code.showOutput(response);
-
-            if (status == 200) {
-                showCairoToast('success', 'Upload Complete', 'Your program is running on the board.');
-            } else if (status === 0) {
-                Code.showAgentMissing();
-            } else {
-                showCairoToast('error', 'Upload Failed', errorInfo || 'Check the cable, the port and the output panel.');
-            }
-        });
+    Code.runJob('upload');
 };
+
+/* ---------------- Verify / Upload with live progress ----------------
+ * While Cairo Code Agent works, the progress bar under the code panel shows
+ * each step and the output panel fills in live. The result pops up at the end.
+ */
+Code.jobRunning = false;
+
+Code.runJob = function(mode) {
+    if (Code.jobRunning) return;            // one at a time
+    var texts = mode === 'upload'
+        ? { start: 'Uploading', okTitle: 'Upload Complete', okText: 'Your program is running on the board.', failTitle: 'Upload Failed', failText: 'Check the cable, the port and the output panel.' }
+        : { start: 'Verifying', okTitle: 'Program Verified', okText: 'Your program has no errors.', failTitle: 'Verification Failed', failText: 'Check the output panel below.' };
+
+    var code = Blockly.Arduino.workspaceToCode(Code.workspace);
+    var boardId = Code.getStringParamFromUrl('board', '');
+
+    Code.jobRunning = true;
+    Code.ensureOutputVisible();
+    Code.output.clear();
+    Code.progress.start(texts.start + '…');
+
+    Code.uploadCode(code, boardId, mode, function(status, response, errorInfo) {
+        Code.jobRunning = false;
+        Code.progress.finish(status == 200);
+        if (response) Code.showOutput(response);       // older agents send all the output at the end
+
+        if (status == 200) {
+            showCairoToast('success', texts.okTitle, texts.okText);
+        } else if (status === 0) {
+            Code.showAgentMissing();
+        } else {
+            showCairoToast('error', texts.failTitle, errorInfo || texts.failText);
+        }
+    }, function(event) {
+        if (event.t === 'progress') Code.progress.update(event.percent, event.label);
+        else if (event.t === 'log') Code.output.append(event.text);
+    });
+};
+
+/** Opens the output panel a little if it is closed, so the live output can be seen. */
+Code.ensureOutputVisible = function() {
+    var output = document.getElementById('content_serial');
+    var upper = document.getElementById('wrapper_up');
+    var WANTED = 170;
+    if (!output || !upper || output.offsetHeight >= WANTED) return;   // the learner's own size wins
+    var total = upper.offsetHeight + output.offsetHeight;
+    if (total < WANTED * 3) return;                                     // small window: leave it
+    upper.style.height = (total - WANTED) + 'px';
+    output.style.height = WANTED + 'px';
+    window.dispatchEvent(new Event('resize'));
+    if (window.Blockly && Code.workspace) Blockly.svgResize(Code.workspace);
+};
+
+/** The progress bar under the code panel. */
+Code.progress = (function() {
+    var timer = null, started = 0, hideTimer = null;
+    function el(id) { return document.getElementById(id); }
+    function setButtons(busy) {
+        ['verifyButton', 'uploadButton'].forEach(function(id) {
+            var b = el(id);
+            if (!b) return;
+            b.disabled = busy;
+            b.classList.toggle('is-busy', busy);
+        });
+    }
+    function tick() {
+        var s = Math.floor((Date.now() - started) / 1000);
+        el('cairoProgressTime').textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+    }
+    return {
+        start: function(label) {
+            clearTimeout(hideTimer);
+            var box = el('cairoProgress');
+            if (!box) return;
+            box.hidden = false;
+            box.classList.remove('is-done', 'is-failed');
+            el('cairoProgressFill').style.width = '2%';
+            el('cairoProgressLabel').textContent = label;
+            el('cairoProgressPct').textContent = '';
+            started = Date.now();
+            tick();
+            clearInterval(timer);
+            timer = setInterval(tick, 1000);    // elapsed time: a cheap text update, once a second
+            setButtons(true);
+        },
+        update: function(percent, label) {
+            if (!el('cairoProgress')) return;
+            el('cairoProgressFill').style.width = Math.max(2, Math.min(100, percent)) + '%';
+            el('cairoProgressPct').textContent = Math.round(percent) + '%';
+            if (label) el('cairoProgressLabel').textContent = label;
+        },
+        finish: function(ok) {
+            clearInterval(timer);
+            setButtons(false);
+            var box = el('cairoProgress');
+            if (!box) return;
+            box.classList.add(ok ? 'is-done' : 'is-failed');
+            if (ok) { el('cairoProgressFill').style.width = '100%'; el('cairoProgressPct').textContent = '100%'; }
+            el('cairoProgressLabel').textContent = ok ? 'Done' : 'Stopped with a problem';
+            hideTimer = setTimeout(function() { box.hidden = true; }, 6000);
+        }
+    };
+})();
+
+/** The output panel: lines are added in batches, once per screen refresh. */
+Code.output = (function() {
+    var pending = [], scheduled = false, MAX_LINES = 4000;
+    function panel() { return document.getElementById("content_serial"); }
+    function flush() {
+        scheduled = false;
+        var element = panel();
+        if (!element || !pending.length) return;
+        element.appendChild(document.createTextNode(pending.join('\n') + '\n'));
+        pending = [];
+        while (element.childNodes.length > MAX_LINES) element.removeChild(element.firstChild);
+        element.scrollTop = element.scrollHeight;
+    }
+    return {
+        clear: function() { pending = []; var e = panel(); if (e) e.textContent = ''; },
+        append: function(text) {
+            pending.push(text);
+            if (!scheduled) { scheduled = true; requestAnimationFrame(flush); }
+        }
+    };
+})();
 
 /** Shows text from the agent in the output panel (as plain text, never as HTML). */
 Code.showOutput = function(text) {
@@ -507,12 +593,24 @@ Code.showOutput = function(text) {
     }
 };
 
+/** Messages for the agent's answers that aren't a finished job. */
+Code.agentErrorText = function(status, text) {
+    switch (status) {
+        case 400:
+        case 403: return text || "Cairo Code Agent refused this request.";
+        case 409: return "Cairo Code Agent is busy with another Verify or Upload. Try again in a moment.";
+        case 503: return "Cairo Code Agent is still installing its tools. Wait until it says it is ready, then try again.";
+        default: return "Unknown error (Status: " + status + ")";
+    }
+};
+
 /**
  * Sends the program to Cairo Code Agent.
  * mode: 'verify' (compile only) or 'upload' (compile and upload).
  * callback(status, responseText, errorInfo) - status 0 means the agent was not found.
+ * onEvent(event) - live progress ({ t: 'progress', percent, label } or { t: 'log', text }).
  */
-Code.uploadCode = function(code, boardId, mode, callback) {
+Code.uploadCode = function(code, boardId, mode, callback, onEvent) {
     // Arduino CLI board identifiers, used when boards.json has no upload_arg.
     var boardSpecs = {
         "arduino_nano": "arduino:avr:nano:cpu=atmega328old",
@@ -529,61 +627,79 @@ Code.uploadCode = function(code, boardId, mode, callback) {
         callback(400, "", "No board selected. Choose your board with 'List Boards' first.");
         return;
     }
-    // Use the selected port from the COM List dropdown menu
-    var selectedPort = document.getElementById("serialMenu").value;
+    var payload = {
+        code: code,
+        board: selectedBoard,
+        mode: mode, // 'verify' or 'upload'
+        port: document.getElementById("serialMenu").value,   // the port chosen in the COM list
+        verbose: !!(document.getElementById('detailedCompilation') || {}).checked
+    };
 
     CairoAgent.find(true).then(function(agent) {
         if (!agent) {
             callback(0, "", "Cairo Code Agent isn't running.");
             return;
         }
-        var request = new XMLHttpRequest();
-        request.onreadystatechange = function() {
-            if (request.readyState != 4) return;
-
-            var status = parseInt(request.status);
-            var response = request.responseText;
-            var hint = request.getResponseHeader('X-Cairo-Hint');
-            var errorInfo = null;
-
-            switch (status) {
-                case 200:
-                    break;
-                case 0:
-                    errorInfo = "Lost the connection to Cairo Code Agent.";
-                    break;
-                case 400:
-                case 403:
-                    errorInfo = response || "Cairo Code Agent refused this request.";
-                    response = "";
-                    break;
-                case 409:
-                    errorInfo = "Cairo Code Agent is busy with another Verify or Upload. Try again in a moment.";
-                    response = "";
-                    break;
-                case 503:
-                    errorInfo = "Cairo Code Agent is still installing its tools. Wait until it says it is ready, then try again.";
-                    response = "";
-                    break;
-                case 500:
-                    errorInfo = hint || "Something went wrong. Check the output panel below.";
-                    break;
-                default:
-                    errorInfo = "Unknown error (Status: " + status + ")";
-                    break;
-            }
-            callback(status === 0 ? 500 : status, response, errorInfo);
-        };
-
-        request.open("POST", CairoAgent.url('/api/upload'), true);
-        request.setRequestHeader("Content-Type", "application/json");
-        request.send(JSON.stringify({
-            code: code,
-            board: selectedBoard,
-            mode: mode, // 'verify' or 'upload'
-            port: selectedPort
-        }));
+        if (CairoAgent.supports('build-stream') && window.fetch && window.TextDecoder) Code.streamBuild(payload, callback, onEvent || function() { });
+        else Code.legacyBuild(payload, callback);
     });
+};
+
+/** Live version: the agent answers with one JSON event per line while it works. */
+Code.streamBuild = function(payload, callback, onEvent) {
+    var finished = null;
+    fetch(CairoAgent.url('/api/build'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    }).then(function(res) {
+        if (!res.ok) {
+            return res.text().then(function(text) { callback(res.status, "", Code.agentErrorText(res.status, text)); finished = true; });
+        }
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = '';
+        function handle(line) {
+            if (!line.trim()) return;
+            var event;
+            try { event = JSON.parse(line); } catch (e) { return; }
+            if (event.t === 'done') finished = event;
+            else onEvent(event);
+        }
+        function read() {
+            return reader.read().then(function(chunk) {
+                if (chunk.done) { handle(buffer); return; }
+                buffer += decoder.decode(chunk.value, { stream: true });
+                var lines = buffer.split('\n');
+                buffer = lines.pop();
+                lines.forEach(handle);
+                return read();
+            });
+        }
+        return read().then(function() {
+            if (finished && finished !== true) callback(finished.ok ? 200 : 500, null, finished.hint);
+            else if (!finished) callback(500, null, "Lost the connection to Cairo Code Agent.");
+        });
+    }).catch(function() {
+        if (!finished) callback(500, null, "Lost the connection to Cairo Code Agent.");
+    });
+};
+
+/** For older Cairo Code Agent versions: one answer at the end. */
+Code.legacyBuild = function(payload, callback) {
+    var request = new XMLHttpRequest();
+    request.onreadystatechange = function() {
+        if (request.readyState != 4) return;
+        var status = parseInt(request.status);
+        var response = request.responseText;
+        if (status === 200) return callback(200, response, null);
+        if (status === 0) return callback(500, "", "Lost the connection to Cairo Code Agent.");
+        if (status === 500) return callback(500, response, request.getResponseHeader('X-Cairo-Hint') || "Something went wrong. Check the output panel below.");
+        callback(status, "", Code.agentErrorText(status, response));
+    };
+    request.open("POST", CairoAgent.url('/api/upload'), true);
+    request.setRequestHeader("Content-Type", "application/json");
+    request.send(JSON.stringify(payload));
 };
 
 /* ---------------- Serial monitor ----------------
