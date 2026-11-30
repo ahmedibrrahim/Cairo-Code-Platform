@@ -140,7 +140,7 @@ var profile = {
         "description": "ESP32-S3",
         "tagline": "Dual-core Wi-Fi + Bluetooth LE board with native USB (e.g. ESP32-S3-DevKitC-1)",
         "picture": "./blocklyduino/media/boards/esp32s3.svg",
-        "upload_arg": "esp32:esp32:esp32s3",
+        "upload_arg": "esp32:esp32:esp32s3:CDCOnBoot=cdc",
         "cpu": "ESP32-S3",
         "speed": "921600",
         "details": {

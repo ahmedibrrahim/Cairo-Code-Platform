@@ -131,27 +131,56 @@ Code.portsListModalShow = function() {
 
 Code.refreshPorts = function() {
     var serialMenu = document.getElementById("serialMenu");
-    serialMenu.innerHTML = '<option value="none">Scanning...</option>';
+    var previous = serialMenu.value;
+    Code.setPortMenuMessage('Scanning...');
 
-    fetch('http://localhost:3000/list-ports')
-        .then(response => response.json())
-        .then(ports => {
-            serialMenu.innerHTML = ''; // Clear the "Scanning" message
-            if (ports.length === 0) {
-                serialMenu.innerHTML = '<option value="none">No devices found</option>';
-            } else {
-                ports.forEach(port => {
+    CairoAgent.find().then(function(agent) {
+        if (!agent) {
+            Code.setPortMenuMessage('Cairo Code Agent is not running');
+            Code.showAgentMissing();
+            return;
+        }
+        return fetch(CairoAgent.url('/api/list-ports'), { cache: 'no-store' })
+            .then(function(response) {
+                if (response.status === 503) throw new Error('installing');
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then(function(ports) {
+                if (!ports.length) {
+                    Code.setPortMenuMessage('No devices found');
+                    return;
+                }
+                serialMenu.textContent = '';
+                ports.forEach(function(port) {
                     var option = document.createElement("option");
                     option.value = port;
                     option.text = port;
                     serialMenu.appendChild(option);
                 });
-            }
-        })
-        .catch(err => {
-            console.error("Port fetch error:", err);
-            serialMenu.innerHTML = '<option value="none">Server Error</option>';
-        });
+                if (ports.indexOf(previous) !== -1) serialMenu.value = previous;
+            });
+    }).catch(function(err) {
+        console.error("Port fetch error:", err);
+        Code.setPortMenuMessage(err.message === 'installing' ? 'Cairo Code Agent is still installing its tools' : 'Could not scan the ports');
+    });
+};
+
+Code.setPortMenuMessage = function(text) {
+    var serialMenu = document.getElementById("serialMenu");
+    serialMenu.textContent = '';
+    var option = document.createElement("option");
+    option.value = 'none';
+    option.text = text;
+    serialMenu.appendChild(option);
+};
+
+/** Explains how to get Cairo Code Agent when it can't be found. */
+Code.showAgentMissing = function() {
+    showCairoToast('error', "Cairo Code Agent isn't running",
+        'Start the Cairo Code Agent app on this computer, then try again. ' +
+        "Don't have it yet? Download it for free.", 0,
+        { label: 'Download Cairo Code Agent', url: CairoAgent.DOWNLOAD_URL });
 };
 
 
@@ -301,8 +330,9 @@ Code.saveCodeFile = function() {
  * @param {string} title
  * @param {string} message
  * @param {number} [duration=3500] Auto-dismiss delay in ms (0 to stay open)
+ * @param {{label: string, url: string}} [action] Optional button that opens a web page
  */
-function showCairoToast(type, title, message, duration) {
+function showCairoToast(type, title, message, duration, action) {
     var isBusy = (type === 'info');
 
     if (duration === undefined) {
@@ -355,6 +385,16 @@ function showCairoToast(type, title, message, duration) {
 
     var actionsEl = document.createElement('div');
     actionsEl.className = 'cairo-toast-actions';
+
+    if (action && action.url) {
+        var actionBtn = document.createElement('a');
+        actionBtn.className = 'cairo-toast-btn cairo-toast-link';
+        actionBtn.href = action.url;
+        actionBtn.target = '_blank';
+        actionBtn.rel = 'noopener';
+        actionBtn.textContent = action.label || 'Open';
+        actionsEl.appendChild(actionBtn);
+    }
 
     var closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -409,21 +449,19 @@ Code.verifyCodeFile = function() {
     var code = Blockly.Arduino.workspaceToCode(Code.workspace);
     var boardId = Code.getStringParamFromUrl('board', '');
 
-    var pendingToast = showCairoToast('info', 'Verifying Program', 'Sending code to Arduino...', 0);
+    var pendingToast = showCairoToast('info', 'Verifying Program', 'Checking your program for errors...', 0);
 
     Code.uploadCode(code, boardId, 'verify',
         function(status, response, errorInfo) {
             if (pendingToast) pendingToast.dismiss();
-
-            var element = document.getElementById("content_serial");
-            if (element) {
-                element.innerHTML = response;
-            }
+            Code.showOutput(response);
 
             if (status == 200) {
-                showCairoToast('success', 'Program Verified', 'Sketch compiled with no errors.');
+                showCairoToast('success', 'Program Verified', 'Your program has no errors.');
+            } else if (status === 0) {
+                Code.showAgentMissing();
             } else {
-                showCairoToast('error', 'Verification Failed', errorInfo || 'Check the serial/output panel below.');
+                showCairoToast('error', 'Verification Failed', errorInfo || 'Check the output panel below.');
             }
         });
 };
@@ -437,33 +475,45 @@ Code.uploadCodeFile = function() {
     var code = Blockly.Arduino.workspaceToCode(Code.workspace);
     var boardId = Code.getStringParamFromUrl('board', '');
 
-    var pendingToast = showCairoToast('info', 'Uploading Program', 'Sending sketch to connected board...', 0);
+    var selectedPort = document.getElementById("serialMenu").value;
+    if (!selectedPort || selectedPort === 'none') {
+        showCairoToast('error', 'No port selected', "Plug in your board, then choose its port with 'List COM Port'.");
+        return;
+    }
+
+    var pendingToast = showCairoToast('info', 'Uploading Program', 'Sending your program to the board...', 0);
 
     Code.uploadCode(code, boardId, 'upload',
         function(status, response, errorInfo) {
             if (pendingToast) pendingToast.dismiss();
-
-            var element = document.getElementById("content_serial");
-            if (element) {
-                element.innerHTML = response;
-            }
+            Code.showOutput(response);
 
             if (status == 200) {
-                showCairoToast('success', 'Upload Complete', 'Program uploaded successfully.');
+                showCairoToast('success', 'Upload Complete', 'Your program is running on the board.');
+            } else if (status === 0) {
+                Code.showAgentMissing();
             } else {
-                showCairoToast('error', 'Upload Failed', errorInfo || 'Check cable, port, or serial/output panel.');
+                showCairoToast('error', 'Upload Failed', errorInfo || 'Check the cable, the port and the output panel.');
             }
         });
 };
 
-Code.uploadCode = function(code, boardId, mode, callback) {
-    // 1. Update the URL to match your Node.js Bridge
-    var url = "http://localhost:3000/upload";
-    var method = "POST";
-    var async = true;
-    var request = new XMLHttpRequest();
+/** Shows text from the agent in the output panel (as plain text, never as HTML). */
+Code.showOutput = function(text) {
+    var element = document.getElementById("content_serial");
+    if (element && text) {
+        element.textContent = text;
+        element.scrollTop = element.scrollHeight;
+    }
+};
 
-    // 2. Identify the board (You can expand this list for the ESP32-S3 later)
+/**
+ * Sends the program to Cairo Code Agent.
+ * mode: 'verify' (compile only) or 'upload' (compile and upload).
+ * callback(status, responseText, errorInfo) - status 0 means the agent was not found.
+ */
+Code.uploadCode = function(code, boardId, mode, callback) {
+    // Arduino CLI board identifiers, used when boards.json has no upload_arg.
     var boardSpecs = {
         "arduino_nano": "arduino:avr:nano:cpu=atmega328old",
         "arduino_uno": "arduino:avr:uno",
@@ -482,54 +532,94 @@ Code.uploadCode = function(code, boardId, mode, callback) {
     // Use the selected port from the COM List dropdown menu
     var selectedPort = document.getElementById("serialMenu").value;
 
-    request.onreadystatechange = function() {
-        if (request.readyState != 4) return;
+    CairoAgent.find(true).then(function(agent) {
+        if (!agent) {
+            callback(0, "", "Cairo Code Agent isn't running.");
+            return;
+        }
+        var request = new XMLHttpRequest();
+        request.onreadystatechange = function() {
+            if (request.readyState != 4) return;
 
-        var status = parseInt(request.status);
-        var errorInfo = null;
-        var response = request.responseText;
+            var status = parseInt(request.status);
+            var response = request.responseText;
+            var hint = request.getResponseHeader('X-Cairo-Hint');
+            var errorInfo = null;
 
-        // Custom error handling for your Node.js responses
-        switch (status) {
-            case 200:
-                break;
-            case 0:
-                errorInfo = "Could not connect to Node.js server. Did you run 'node server.js' in the terminal?";
-                break;
-            case 500:
-                errorInfo = "Compilation or Upload Failed. Check the terminal for arduino-cli errors.";
-                break;
-            default:
-                errorInfo = "Unknown error (Status: " + status + ")";
-                break;
+            switch (status) {
+                case 200:
+                    break;
+                case 0:
+                    errorInfo = "Lost the connection to Cairo Code Agent.";
+                    break;
+                case 400:
+                case 403:
+                    errorInfo = response || "Cairo Code Agent refused this request.";
+                    response = "";
+                    break;
+                case 409:
+                    errorInfo = "Cairo Code Agent is busy with another Verify or Upload. Try again in a moment.";
+                    response = "";
+                    break;
+                case 503:
+                    errorInfo = "Cairo Code Agent is still installing its tools. Wait until it says it is ready, then try again.";
+                    response = "";
+                    break;
+                case 500:
+                    errorInfo = hint || "Something went wrong. Check the output panel below.";
+                    break;
+                default:
+                    errorInfo = "Unknown error (Status: " + status + ")";
+                    break;
+            }
+            callback(status === 0 ? 500 : status, response, errorInfo);
         };
 
-        callback(status, response, errorInfo);
-    };
-
-    request.open(method, url, async);
-
-    // 3. Send as JSON so your Node 'express.json()' middleware can read it
-    request.setRequestHeader("Content-Type", "application/json");
-
-    var payload = JSON.stringify({
-        code: code,
-        board: selectedBoard,
-        mode: mode, // 'verify' or 'upload'
-        port: selectedPort // Pass the dynamic port here!
+        request.open("POST", CairoAgent.url('/api/upload'), true);
+        request.setRequestHeader("Content-Type", "application/json");
+        request.send(JSON.stringify({
+            code: code,
+            board: selectedBoard,
+            mode: mode, // 'verify' or 'upload'
+            port: selectedPort
+        }));
     });
-
-    request.send(payload);
 };
 
-// Connect to the local server. If the socket.io library could not load (for
-// example with no internet), keep going so the rest of this file still works.
-const socket = (typeof io !== 'undefined') ? io('http://localhost:3000') : null;
-let isMonitoring = false;
+/* ---------------- Serial monitor ----------------
+ * Runs through Cairo Code Agent. During an upload the agent pauses the
+ * monitor (the board's port can only be used by one program at a time) and
+ * starts it again afterwards.
+ */
+var isMonitoring = false;
+var monitorSocketReady = false;
+
+Code.setMonitorButton = function(on) {
+    isMonitoring = on;
+    var button = document.getElementById('serialConnectButton');
+    if (!button) return;
+    button.classList.toggle('monitoring', on);
+    button.title = on ? 'Stop the serial monitor' : 'Start the serial monitor';
+};
+
+Code.appendSerial = function(text) {
+    var element = document.getElementById("content_serial");
+    if (!element) return;
+    element.textContent += text;
+    if (element.textContent.length > 100000) element.textContent = element.textContent.slice(-80000);   // keep it light
+    element.scrollTop = element.scrollHeight; // Auto-scroll
+};
 
 Code.serialMonitor = function() {
     const port = document.getElementById('serialMenu').value;
     const element = document.getElementById("content_serial");
+
+    if (isMonitoring) {
+        CairoAgent.socket().then(function(socket) { if (socket) socket.emit('stop-monitor'); });
+        Code.appendSerial("\n--- Monitor Stopped ---\n");
+        Code.setMonitorButton(false);
+        return;
+    }
 
     // Safety check: Don't start if no real port is selected
     if (port === "none" || !port) {
@@ -537,30 +627,33 @@ Code.serialMonitor = function() {
         return;
     }
 
-    if (!socket) {
-        showCairoToast('error', 'Serial monitor unavailable', 'Its connection library could not load. Check your internet connection and reload the page.');
-        return;
-    }
-
-    if (!isMonitoring) {
-        socket.emit('start-monitor', { port: port });
-        element.innerHTML = "--- Monitor Started ---\n";
-        this.innerText = "Stop Monitor";
-        isMonitoring = true;
-    } else {
-        socket.emit('stop-monitor');
-        element.innerHTML += "\n--- Monitor Stopped ---";
-        this.innerText = "Start Monitor";
-        isMonitoring = false;
-    }
+    CairoAgent.socket().then(function(socket) {
+        if (!socket) {
+            Code.showAgentMissing();
+            return;
+        }
+        if (!monitorSocketReady) {
+            monitorSocketReady = true;
+            // Data coming from the board
+            socket.on('serial-data', function(data) { Code.appendSerial(data); });
+            // The agent tells us when the monitor really starts, stops or pauses for an upload
+            socket.on('monitor-state', function(state) {
+                if (state.running) Code.setMonitorButton(true);
+                else if (state.reason === 'error' && isMonitoring) {
+                    Code.appendSerial("\n--- Monitor closed: is the board still connected? ---\n");
+                    Code.setMonitorButton(false);
+                }
+            });
+            socket.on('disconnect', function() {
+                if (isMonitoring) Code.appendSerial("\n--- Lost the connection to Cairo Code Agent ---\n");
+                Code.setMonitorButton(false);
+            });
+        }
+        if (element) element.textContent = "--- Monitor Started on " + port + " ---\n";
+        socket.emit('start-monitor', { port: port, baud: 115200 });
+        Code.setMonitorButton(true);
+    });
 };
-
-// This "listens" for the data coming from the server
-if (socket) socket.on('serial-data', (data) => {
-    const element = document.getElementById("content_serial");
-    element.innerHTML += data;
-    element.scrollTop = element.scrollHeight; // Auto-scroll
-});
 
 /**
  * Creates an XML file containing the blocks from the Blockly workspace and

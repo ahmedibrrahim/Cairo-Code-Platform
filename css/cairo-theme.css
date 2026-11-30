@@ -1545,6 +1545,30 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
     background: var(--c-brand-600);
 }
 
+/* Link button in a popup (for example "Download Cairo Code Agent") */
+.cairo-toast-link {
+    display: inline-block;
+    text-decoration: none;
+    color: #fff;
+}
+
+.cairo-toast-link + .cairo-toast-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .35);
+    color: #fff;
+}
+
+.cairo-toast-link + .cairo-toast-btn:hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+/* Serial monitor button while the monitor is on */
+#serialConnectButton.monitoring {
+    background: var(--c-brand-50);
+    border-color: var(--c-brand);
+    color: var(--c-brand-700);
+}
+
 /* ------------------------------------------------------------------ */
 /* 13. Small polish                                                    */
 /* ------------------------------------------------------------------ */
