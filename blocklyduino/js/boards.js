@@ -52,9 +52,11 @@ Code.setBoard = function () {
 /**
  * Set board throught URL
  */
-Code.changeBoard = function ()  {
+Code.changeBoard = function (boardId)  {
+    // boardId (optional): choose this board instead of the one picked in the board list
+    // ("none" clears the choice, for example when the board is unplugged).
     var boardMenu = document.getElementById('boardDescriptionSelector');
-    var newBoard = encodeURIComponent(boardMenu.options[boardMenu.selectedIndex].value);
+    var newBoard = encodeURIComponent(boardId || boardMenu.options[boardMenu.selectedIndex].value);
     var search = window.location.search;
     if (search.length <= 1) {
         search = '?board=' + newBoard;
@@ -70,7 +72,8 @@ Code.changeBoard = function ()  {
 	document.getElementById("boardDescriptionSelector").selectedIndex = newBoard;
 	document.getElementById("boardDescriptionSelector").value = newBoard;
 	document.getElementById("boardSelected_span").textContent = profile["default"].description;
-	document.getElementById("portSelected_span").textContent = ' : ' + document.getElementById('serialMenu').options[document.getElementById('serialMenu').selectedIndex].value;
+	var portNow = document.getElementById('serialMenu').value;
+	document.getElementById("portSelected_span").textContent = portNow && portNow !== 'none' ? ' : ' + portNow : '';
 	// Keep the page address valid on any host (localhost, 127.0.0.1, or a website)
 	window.history.pushState({}, "blocklyduino", window.location.pathname + search);
 	// "reboot" elements
@@ -91,11 +94,11 @@ Code.changeBoard = function ()  {
 Code.setPort = function ()  {
     var serialPortMenu = document.getElementById('serialMenu');
     // Show the port name as-is (e.g. /dev/cu.usbserial-0001), not URL-encoded
-    var newPort = serialPortMenu.options[serialPortMenu.selectedIndex].value;
+    var newPort = serialPortMenu.selectedIndex >= 0 ? serialPortMenu.options[serialPortMenu.selectedIndex].value : 'none';
 	document.getElementById('overlayForModals').style.display = "none";
 	document.getElementById('portListModal').classList.remove('show');
-	document.getElementById("portSelected_span").textContent = ' : ' + newPort;
-	if (newPort != 'none') {
+	document.getElementById("portSelected_span").textContent = newPort && newPort !== 'none' ? ' : ' + newPort : '';
+	if (newPort && newPort != 'none') {
 		document.getElementById('serialButton').classList.add('active');
 		document.getElementById('serialButton').title = newPort;
 		document.getElementById('serialButton').onmouseover = function () {

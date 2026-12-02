@@ -158,9 +158,13 @@ Code.refreshPorts = function(options) {
                     : known.length === 1 ? known[0].address : null;
                 if (pick) {
                     serialMenu.value = pick;
-                    Code.setPort();
-                    var chosen = ports.filter(function(p) { return p.address === pick; })[0];
-                    if (chosen.detected) Code.suggestBoard(chosen, { auto: true });
+                    // In the "Choose a port" window the suggestion is only pre-selected:
+                    // the learner can pick another port and confirm with OK.
+                    if (!Code.portWindowOpen()) {
+                        Code.setPort();
+                        var chosen = ports.filter(function(p) { return p.address === pick; })[0];
+                        if (chosen.detected) Code.suggestBoard(chosen, { auto: true });
+                    }
                 }
                 return ports;
             });
@@ -176,9 +180,14 @@ Code.fillPortMenu = function(ports, keep) {
     var serialMenu = document.getElementById("serialMenu");
     if (!ports.length) {
         Code.setPortMenuMessage('No devices found');
+        Code.lastPorts = [];
         return false;
     }
     serialMenu.textContent = '';
+    var placeholder = document.createElement("option");
+    placeholder.value = 'none';
+    placeholder.text = 'Choose a port…';
+    serialMenu.appendChild(placeholder);
     ports.forEach(function(port) {
         port.detected = Code.detectBoard(port);
         var option = document.createElement("option");
@@ -187,8 +196,22 @@ Code.fillPortMenu = function(ports, keep) {
         option.text = port.address + (what ? '  —  ' + what : '');
         serialMenu.appendChild(option);
     });
-    if (keep && ports.some(function(p) { return p.address === keep; })) serialMenu.value = keep;
+    serialMenu.value = (keep && ports.some(function(p) { return p.address === keep; })) ? keep : 'none';
+    Code.lastPorts = ports;
     return true;
+};
+
+/** OK in the "Choose a port" window: use the port, and offer its board if we recognise it. */
+Code.confirmPort = function() {
+    Code.setPort();
+    var chosen = (Code.lastPorts || []).filter(function(p) { return p.address === document.getElementById('serialMenu').value; })[0];
+    if (chosen && chosen.detected) Code.suggestBoard(chosen);
+};
+
+/** Is the "Choose a port" window open? (Then automatic changes must not touch the learner's choice.) */
+Code.portWindowOpen = function() {
+    var w = document.getElementById('portListModal');
+    return !!(w && w.classList.contains('show'));
 };
 
 /**
@@ -200,6 +223,7 @@ Code.fillPortMenu = function(ports, keep) {
  */
 Code.autoDetect = (function() {
     var started = false, known = null, quietUntil = 0;
+    var autoBoard = null;      // { port, board } chosen automatically, so it can be cleared on unplug
 
     function start() {
         if (started || !CairoAgent.supports('port-watch')) return;
@@ -223,13 +247,23 @@ Code.autoDetect = (function() {
         // Uploads restart the board, so its port disappears and comes back: stay calm then.
         var quiet = Code.jobRunning || Date.now() < quietUntil;
         var currentValid = current && current !== 'none';
-        Code.fillPortMenu(ports, current);
+        var windowOpen = Code.portWindowOpen();
+        Code.fillPortMenu(ports, current);       // keeps the learner's choice if that port is still there
         if (quiet) return;
 
         if (currentValid && !known[current] && before[current]) {
+            // Unplugged: clear the port, and the board too if it was chosen automatically.
             Code.notify('plug', 'Board unplugged', current + ' was disconnected. Plug it back in to continue.');
-            document.getElementById('portSelected_span').textContent = ' : ' + current + ' (unplugged)';
+            if (CairoSerial.isRunning()) CairoSerial.stop();
+            document.getElementById('serialMenu').value = 'none';
+            if (!windowOpen) Code.setPort();
+            if (autoBoard && autoBoard.port === current && Code.getStringParamFromUrl('board', '') === autoBoard.board) {
+                Code.changeBoard('none');
+            }
+            autoBoard = null;
+            current = 'none'; currentValid = false;
         }
+        if (windowOpen) return;                   // the learner is choosing by hand
         var added = ports.filter(function(p) { return first || !before[p.address]; });
         if (!added.length) return;
         var stillThere = currentValid && known[current];
@@ -243,6 +277,7 @@ Code.autoDetect = (function() {
         Code.setPort();
         if (pick.detected) {
             var switched = Code.suggestBoard(pick, { auto: true, quiet: true });
+            autoBoard = { port: pick.address, board: Code.getStringParamFromUrl('board', '') };
             Code.notify('ok', pick.detected.name + ' connected', (switched ? 'Board and port selected: ' : 'Port selected: ') + pick.address);
         } else {
             Code.notify('ok', 'Board connected on ' + pick.address, 'Port selected. Choose your board type with List Boards if needed.');
