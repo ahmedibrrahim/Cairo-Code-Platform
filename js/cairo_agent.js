@@ -6,7 +6,7 @@
  * desktop app (https://github.com/ahmedibrrahim/Cairo-Code-Agent).
  *
  *  - Inside the agent's own window (offline mode) the page comes from the
- *    agent itself, so the agent is "this same address".
+ *    app (cairo-app://playground) and the agent is found on this computer.
  *  - On the website (online mode) the agent is found by asking each of its
  *    ports on this computer. Keep CairoAgent.PORTS the same as PORTS in the
  *    agent's src/config.js.
@@ -14,6 +14,8 @@
  * Use:
  *   CairoAgent.find()   -> Promise of { url, info } or null
  *   CairoAgent.socket() -> Promise of a socket.io connection (or null)
+ *   CairoAgent.diagnose() -> Promise of { title, message, steps, download }
+ *                         (why the agent can't be reached, in plain words)
  */
 var CairoAgent = (function() {
     'use strict';
@@ -38,6 +40,66 @@ var CairoAgent = (function() {
             .then(function(info) { return (info && info.app === 'cairo-code-agent') ? { url: url, info: info } : null; })
             .catch(function() { return null; })
             .finally(function() { clearTimeout(timer); });
+    }
+
+    /** True inside the Cairo Code Agent app's own window. */
+    function isApp() {
+        return location.protocol === 'cairo-app:';
+    }
+
+    /** Asks the browser whether this site may reach apps on this computer. */
+    async function localAccessState() {
+        if (!navigator.permissions || !navigator.permissions.query) return null;
+        var names = ['local-network-access', 'loopback-network', 'local-network'];
+        for (var i = 0; i < names.length; i++) {
+            try { return (await navigator.permissions.query({ name: names[i] })).state; } catch (e) { /* not this name */ }
+        }
+        return null;
+    }
+
+    /**
+     * Explains why the agent can't be reached: a browser that blocks it, a
+     * permission that was refused, or the app simply not running.
+     */
+    async function diagnose() {
+        var ua = navigator.userAgent || '';
+        if (isApp()) {
+            return { title: "Cairo Code Agent isn't answering", message: 'Quit Cairo Code Agent from its menu and open it again.', steps: [], download: false };
+        }
+        var isSafari = /safari/i.test(ua) && !/chrome|chromium|crios|fxios|edg|opr|android/i.test(ua);
+        if (isSafari) {
+            return {
+                title: "Safari can't reach Cairo Code Agent",
+                message: 'Safari does not let websites talk to apps on your computer. Use one of these instead:',
+                steps: ['Open this page in Google Chrome or Microsoft Edge.', 'Or use the playground inside the Cairo Code Agent app (menu: Open Cairo Coding Playground).'],
+                download: true
+            };
+        }
+        var isBrave = false;
+        try { isBrave = !!(navigator.brave && await navigator.brave.isBrave()); } catch (e) { /* not Brave */ }
+        var state = await localAccessState();
+        if (isBrave) {
+            return {
+                title: 'Brave is blocking Cairo Code Agent',
+                message: 'Brave stops websites from talking to apps on your computer unless you allow it. Make sure Cairo Code Agent is running, then:',
+                steps: ['Click the icon on the left of the address bar.', 'Open "Site settings".', 'Set "Localhost access" to "Allow".', 'Reload this page and try again.'],
+                download: true
+            };
+        }
+        if (state === 'denied') {
+            return {
+                title: 'Your browser is blocking Cairo Code Agent',
+                message: 'Access to apps on this computer was turned off for this website. To turn it back on:',
+                steps: ['Click the icon on the left of the address bar.', 'Open "Site settings".', 'Set "Local network access" (or "Apps on device") to "Allow".', 'Reload this page and try again.'],
+                download: false
+            };
+        }
+        return {
+            title: "Cairo Code Agent isn't running",
+            message: 'Start the Cairo Code Agent app on this computer, then try again. If your browser asks to let this site connect to apps or devices on your computer, choose "Allow".',
+            steps: [],
+            download: true
+        };
     }
 
     /** True when this page is served by the agent itself (offline mode). */
@@ -113,6 +175,8 @@ var CairoAgent = (function() {
         DOWNLOAD_URL: DOWNLOAD_URL,
         find: find,
         socket: socket,
+        diagnose: diagnose,
+        isApp: isApp,
         isAgentPage: isAgentPage,
         /** Does the agent found by find() have this feature (e.g. 'build-stream')? */
         supports: function(feature) {

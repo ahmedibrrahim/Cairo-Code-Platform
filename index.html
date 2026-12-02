@@ -4,7 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="google" value="notranslate">
-    <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <!-- Security: the page may load only its own files, and connect only to itself and to
+         Cairo Code Agent on this computer (ports 47320-47329). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
     <title>Cairo Coding Playground · Make Some Stuff</title>
     <link rel="icon" type="image/png" href="./blocklyduino/media/MSS_Small_Logo.png" />
     <link rel="stylesheet" href="./css/font_awesome_all.min.css" />
@@ -24,6 +26,7 @@
                 <td id="optionsTopTitle">
                     <img src="./blocklyduino/media/MSS_Big_Logo.png" style="width: 50px; vertical-align: middle;" />
                     <span class="TitleText" id="appName"></span>
+                    <button type="button" class="cairo-beta" onclick="toggleDisplayHelpModal()" title="Cairo Coding Playground is in beta: it works, and we are still improving it. Click to learn more.">Beta</button>
                 </td>
                 <!-- <span class="sketch_name_wrapper"> -->
                 <!-- <i class="mdi-image-edit sketch_name_icon active"></i> -->
@@ -263,6 +266,16 @@
                                 </div>
                             </div>
                             <div id="infoBoardPort">
+                                <!-- Serial monitor tools (js/cairo_serial.js) -->
+                                <div id="serialTools" class="serial-tools">
+                                    <div class="serial-seg" role="group" aria-label="Monitor view">
+                                        <button type="button" data-view="text" class="on" title="Show the monitor as text"><i class="fas fa-align-left"></i><span>Text</span></button>
+                                        <button type="button" data-view="plot" title="Show numbers as graphs"><i class="fas fa-chart-line"></i><span>Plotter</span></button>
+                                    </div>
+                                    <select id="serialBaud" title="Serial speed. It must match Serial.begin() in your program." aria-label="Serial speed"></select>
+                                    <button type="button" id="serialClear" class="serial-icon" title="Clear the output"><i class="fas fa-eraser"></i></button>
+                                    <button type="button" id="serialSave" class="serial-icon" title="Save the output (text)"><i class="fas fa-download"></i></button>
+                                </div>
                                 <span id="boardSelected_span"> </span>
                                 <span id="portSelected_span"> </span>
                                 <button id="consoleOutsideButton" class="iconButtons" onclick="">
@@ -273,6 +286,39 @@
                             </div>
                         </div>
                         <div id="content_serial"></div>
+                        <!-- Serial plotter, shown over the output panel (js/cairo_serial.js) -->
+                        <div id="serialPlot" class="serial-plot" hidden>
+                            <div class="sp-head">
+                                <div class="sp-types" role="group" aria-label="Graph type">
+                                    <button type="button" data-chart="line" title="Values over time"><i class="fas fa-chart-line"></i>Line</button>
+                                    <button type="button" data-chart="bars" title="Latest values side by side"><i class="fas fa-chart-bar"></i>Bars</button>
+                                    <button type="button" data-chart="gauges" title="Dials with the lowest and highest values"><i class="fas fa-tachometer-alt"></i>Gauges</button>
+                                    <button type="button" data-chart="xy" title="One value against another"><i class="fas fa-braille"></i>X-Y</button>
+                                </div>
+                                <div id="spLegend" class="sp-legend"></div>
+                                <div class="sp-actions">
+                                    <label id="spWindowWrap" title="How many readings to show">
+                                        <select id="spWindow" aria-label="Readings to show">
+                                            <option value="100">Last 100</option>
+                                            <option value="300">Last 300</option>
+                                            <option value="1000">Last 1000</option>
+                                        </select>
+                                    </label>
+                                    <button type="button" id="spPause" class="serial-icon" title="Pause the graph"><i class="fas fa-pause"></i></button>
+                                    <button type="button" id="spImage" class="serial-icon" title="Save the graph as a picture"><i class="fas fa-image"></i></button>
+                                </div>
+                            </div>
+                            <div class="sp-body">
+                                <canvas id="spCanvas"></canvas>
+                                <div id="spTip" class="sp-tip" hidden></div>
+                                <div id="spEmpty" class="sp-empty">
+                                    <b>Waiting for numbers…</b>
+                                    <span>Print one line per reading from your program, for example:</span>
+                                    <code>temp:23.5,light:512</code>
+                                    <span>or just numbers: <code>23.5 512</code></span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </td>
             </tr>
@@ -607,14 +653,14 @@
 <script src="./@blockly/demos/keyboard_nav/line_cursor.js" async></script>
 <script src="./@blockly/tests/playgrounds/screenshot.js" async></script>
 <!-- BlocklyDuino external toolbox hacked -->
-<script src="./blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_arduino.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_ds18b20.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_grove.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_relay.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_servo.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_standard.json"></script>
-<script src="./blocklyduino/toolbox/toolbox_mss_boards.json"></script>
+<script src="./blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_arduino.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_ds18b20.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_grove.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_relay.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_servo.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_standard.js"></script>
+<script src="./blocklyduino/toolbox/toolbox_mss_boards.js"></script>
 <!-- Blockly libraries of function, hacked from different demos -->
 <script src="./js/blockly/keyboard_nav.js"></script>
 <script src="./js/blockly/playground.js"></script>
@@ -622,6 +668,7 @@
 <script src="./js/typed_variable.js"></script>
 <!-- Finds the Cairo Code Agent app (verify, upload, serial monitor) -->
 <script src="./js/cairo_agent.js"></script>
+<script src="./js/cairo_serial.js" defer></script>
 <script src="./js/buttons_functions.js"></script>
 <script src="./js/dialog.js"></script>
 <script src="./js/renderingConstant.js"></script>
@@ -634,7 +681,7 @@
 <!-- S4E libraries of specific funtions definition -->
 <script src="./blocklyduino/js/override_toolbox.js"></script>
 <!-- blocklyduino libraries of boards definition -->
-<script src="./blocklyduino/js/boards.json"></script>
+<script src="./blocklyduino/js/boards_data.js"></script>
 <script src="./blocklyduino/js/boards.js"></script>
 <!-- blocklyduino specific: block design -->
 <!-- <script src="./blocklyduino/blocks/blocks_colors.js" async></script> -->
@@ -700,11 +747,6 @@
     });
     editor.findNext();
     editor.findPrevious();
-    <!-- require('../CLI_functions.js'); -->
-    <!-- require('../IDE_functions.js'); -->
-    require('../resources/app.asar/CLI_functions.js');
-    require('../resources/app.asar/IDE_functions.js');
-    require('../nodejs/js/webServer.js');
 </script>
 
 </HTML>

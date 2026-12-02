@@ -934,6 +934,30 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+}
+
+#boardSelected_span,
+#portSelected_span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* long board and port names must not make the page wider */
+#boardSelected_span {
+    max-width: 18vw;
+}
+
+#portSelected_span {
+    max-width: 14vw;
+}
+
+@media (max-width: 1250px) {
+    .serial-seg button span {
+        display: none;      /* icons only on smaller screens */
+    }
 }
 
 #detailedCompilation_span,
@@ -2486,4 +2510,342 @@ select:not([size]):not([multiple]):focus-visible {
 #uploadButton.is-busy {
     opacity: .6;
     cursor: progress;
+}
+
+/* ------------------------------------------------------------------ */
+/* Serial monitor tools and plotter (js/cairo_serial.js)                */
+/* ------------------------------------------------------------------ */
+.content_wrapper {
+    position: relative;          /* the plotter is placed over the output panel */
+}
+
+#consoleOutsideButton {
+    display: none;               /* not used */
+}
+
+.serial-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+    padding-right: 10px;
+    border-right: 1px solid var(--c-ink-3);
+    cursor: default;
+}
+
+.serial-seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+}
+
+.serial-seg button,
+.sp-types button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255, 255, 255, .72);
+    font: 600 11.5px var(--font-ui);
+    cursor: pointer;
+}
+
+.serial-seg button:hover,
+.sp-types button:hover {
+    color: #fff;
+}
+
+.serial-seg button.on,
+.sp-types button.on {
+    background: var(--c-brand);
+    color: #fff;
+}
+
+.serial-tools select:not([size]):not([multiple]),
+.sp-actions select:not([size]):not([multiple]) {
+    min-height: 24px;
+    height: 24px;
+    padding: 0 24px 0 8px;
+    border: 1px solid var(--c-ink-3);
+    border-radius: 8px;
+    background-color: #0C3337;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 12 8'><path d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%239FE3DC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-position: right 8px center;
+    color: #DDF4F1;
+    font: 11.5px var(--font-mono);
+    box-shadow: none;
+    cursor: pointer;
+}
+
+@supports (appearance: base-select) {
+    .serial-tools select:not([size]):not([multiple]),
+    .sp-actions select:not([size]):not([multiple]) {
+        padding-right: 8px;
+        background-image: none;
+    }
+
+    .serial-tools select:not([size]):not([multiple])::picker-icon,
+    .sp-actions select:not([size]):not([multiple])::picker-icon {
+        width: 10px;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 12 8'><path d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%239FE3DC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    }
+}
+
+.serial-tools select option,
+.sp-actions select option {
+    background: var(--c-ink);
+    color: #DDF4F1;
+}
+
+.serial-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(255, 255, 255, .72);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.serial-icon:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.serial-icon.on {
+    border-color: var(--c-brand);
+    color: #9FE3DC;
+}
+
+/* a small dot when the monitor is live */
+.serial-tools.is-live .serial-seg::before {
+    content: "";
+    align-self: center;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 6px;
+    border-radius: 50%;
+    background: #5EE3B0;
+}
+
+.serial-plot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    background: #041C1F;
+    color: #DDF4F1;
+    box-sizing: border-box;
+}
+
+.serial-plot[hidden] {
+    display: none;
+}
+
+.sp-head {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(159, 227, 220, .12);
+}
+
+.sp-types {
+    display: inline-flex;
+    flex: none;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+}
+
+.sp-types i {
+    font-size: 11px;
+}
+
+.sp-legend {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    max-height: 52px;
+    overflow: auto;
+}
+
+.sp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 9px;
+    border: 1px solid rgba(159, 227, 220, .18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .04);
+    color: #DDF4F1;
+    font: 11.5px var(--font-ui);
+    cursor: pointer;
+}
+
+.sp-chip i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.sp-chip .v {
+    font-family: var(--font-mono);
+    color: #9FE3DC;
+}
+
+.sp-chip.off {
+    opacity: .4;
+}
+
+.sp-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.sp-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sp-body canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+}
+
+.sp-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px;
+    color: rgba(221, 244, 241, .7);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.sp-empty[hidden] {
+    display: none;
+}
+
+.sp-empty b {
+    color: #DDF4F1;
+    font-size: 13.5px;
+}
+
+.sp-empty code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .08);
+    color: #5EE3B0;
+    font-family: var(--font-mono);
+}
+
+.sp-tip {
+    position: absolute;
+    padding: 6px 9px;
+    border: 1px solid rgba(159, 227, 220, .25);
+    border-radius: 8px;
+    background: rgba(8, 40, 43, .95);
+    color: #DDF4F1;
+    font: 11.5px var(--font-mono);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.sp-tip .t {
+    margin-bottom: 3px;
+    color: rgba(221, 244, 241, .6);
+}
+
+.sp-tip i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+}
+
+/* Popup message with numbered steps */
+.cairo-toast-msg {
+    white-space: pre-line;
+}
+
+/* ------------------------------------------------------------------ */
+/* Beta label and disclaimer                                            */
+/* ------------------------------------------------------------------ */
+.cairo-beta {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    margin-left: 10px;
+    padding: 0 9px;
+    border: 1px solid rgba(159, 227, 220, .35);
+    border-radius: 999px;
+    background: rgba(159, 227, 220, .12);
+    color: #9FE3DC;
+    font: 700 11px var(--font-ui);
+    letter-spacing: .04em;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.cairo-beta:hover {
+    background: rgba(159, 227, 220, .2);
+}
+
+.ch-beta {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--c-brand-50);
+    color: var(--c-brand-700);
+    font: 700 11px var(--font-ui);
+    letter-spacing: .04em;
+    vertical-align: middle;
+}
+
+.ch-disclaimer {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-sm, 8px);
+    background: var(--c-bg);
+    color: var(--c-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.cairo-help code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--c-bg);
+    color: var(--c-ink-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
 }
