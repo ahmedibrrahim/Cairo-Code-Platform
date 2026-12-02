@@ -923,11 +923,42 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
     height: 32px;
     padding: 0 14px;
     background-color: var(--c-ink);
-    /* resize grip: a small pill on the top edge, clear of the bar's buttons */
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='3'><rect width='40' height='3' rx='1.5' fill='%2300A99D' fill-opacity='.75'/></svg>");
-    background-repeat: no-repeat;
-    background-position: center 2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-image: none;           /* the grip is its own element (#barGrip) */
     border-top: 1px solid var(--c-ink-3);
+}
+
+/* The resize grip fills the free space between the left and right groups,
+   so it can never sit on top of a button. When there's little room, it hides. */
+#barGrip {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: inline-size;
+}
+
+#barGrip span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(0, 169, 157, .7);
+    transition: background .15s, width .15s;
+}
+
+#barre_h:hover #barGrip span {
+    width: 52px;
+    background: var(--c-brand);
+}
+
+@container (max-width: 64px) {
+    #barGrip span {
+        display: none;
+    }
 }
 
 #checkDetails,
@@ -2440,7 +2471,11 @@ select:not([size]):not([multiple]):focus-visible {
 /* ------------------------------------------------------------------ */
 #checkDetails {
     min-width: 0;
-    flex: 1;
+    flex: 0 1 auto;
+}
+
+#infoBoardPort {
+    flex: 0 1 auto;
 }
 
 .cairo-progress {
@@ -3006,4 +3041,59 @@ select:not([size]):not([multiple]):focus-visible {
     color: var(--c-ink-3);
     font-family: var(--font-mono);
     font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small corner notice (board connected / unplugged)                    */
+/* ------------------------------------------------------------------ */
+.cairo-notice {
+    position: fixed;
+    right: 18px;
+    bottom: 52px;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 340px;
+    padding: 10px 14px;
+    border: 1px solid rgba(94, 227, 176, .35);
+    border-radius: 12px;
+    background: #0C3337;
+    color: #DDF4F1;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+    font: 12.5px/1.4 var(--font-ui);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    cursor: pointer;
+}
+
+.cairo-notice.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.cairo-notice i {
+    margin-top: 2px;
+    color: #5EE3B0;
+    font-size: 15px;
+}
+
+.cairo-notice.is-warn {
+    border-color: rgba(250, 204, 21, .4);
+}
+
+.cairo-notice.is-warn i {
+    color: #FACC15;
+}
+
+.cairo-notice b {
+    display: block;
+    font-size: 13px;
+}
+
+.cairo-notice span {
+    color: rgba(221, 244, 241, .72);
 }

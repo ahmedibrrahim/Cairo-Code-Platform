@@ -149,19 +149,8 @@ Code.refreshPorts = function(options) {
                 return response.json();
             })
             .then(function(ports) {
-                if (!ports.length) {
-                    Code.setPortMenuMessage('No devices found');
-                    return [];
-                }
-                serialMenu.textContent = '';
-                ports.forEach(function(port) {
-                    port.detected = Code.detectBoard(port);
-                    var option = document.createElement("option");
-                    option.value = port.address;
-                    var what = port.detected ? port.detected.name : (port.chip || '');
-                    option.text = port.address + (what ? '  —  ' + what : '');
-                    serialMenu.appendChild(option);
-                });
+                Code.autoDetect.start();                 // from now on, follow boards being plugged in
+                if (!Code.fillPortMenu(ports, previous)) return [];
                 // Keep the chosen port; otherwise pick the only port, or the one with a known board.
                 var known = ports.filter(function(p) { return p.detected; });
                 var pick = ports.some(function(p) { return p.address === previous; }) ? previous
@@ -169,10 +158,9 @@ Code.refreshPorts = function(options) {
                     : known.length === 1 ? known[0].address : null;
                 if (pick) {
                     serialMenu.value = pick;
-                    // In the port window the learner confirms with OK; otherwise use it right away.
-                    if (!document.getElementById('portListModal').classList.contains('show')) Code.setPort();
+                    Code.setPort();
                     var chosen = ports.filter(function(p) { return p.address === pick; })[0];
-                    if (chosen.detected) Code.suggestBoard(chosen);
+                    if (chosen.detected) Code.suggestBoard(chosen, { auto: true });
                 }
                 return ports;
             });
@@ -181,6 +169,122 @@ Code.refreshPorts = function(options) {
         Code.setPortMenuMessage(err.message === 'installing' ? 'Cairo Code Agent is still installing its tools' : 'Could not scan the ports');
         return [];
     });
+};
+
+/** Fills the port list. Returns false when there are no ports. */
+Code.fillPortMenu = function(ports, keep) {
+    var serialMenu = document.getElementById("serialMenu");
+    if (!ports.length) {
+        Code.setPortMenuMessage('No devices found');
+        return false;
+    }
+    serialMenu.textContent = '';
+    ports.forEach(function(port) {
+        port.detected = Code.detectBoard(port);
+        var option = document.createElement("option");
+        option.value = port.address;
+        var what = port.detected ? port.detected.name : (port.chip || '');
+        option.text = port.address + (what ? '  —  ' + what : '');
+        serialMenu.appendChild(option);
+    });
+    if (keep && ports.some(function(p) { return p.address === keep; })) serialMenu.value = keep;
+    return true;
+};
+
+/**
+ * Automatic board detection.
+ * Cairo Code Agent tells the playground whenever a board is plugged in or out.
+ * When a board is plugged in, its port is selected, and for boards the
+ * playground recognises (the Cairo Robot Kit, ESP32-S3, original Arduinos)
+ * the board is selected too. No clicks needed.
+ */
+Code.autoDetect = (function() {
+    var started = false, known = null, quietUntil = 0;
+
+    function start() {
+        if (started || !CairoAgent.supports('port-watch')) return;
+        started = true;
+        CairoAgent.socket().then(function(socket) {
+            if (!socket) { started = false; return; }
+            socket.on('ports', function(data) { handle((data && data.ports) || []); });
+            socket.on('connect', function() { socket.emit('watch-ports'); });   // after the agent restarts
+            socket.emit('watch-ports');
+        });
+    }
+
+    function handle(ports) {
+        var serialMenu = document.getElementById("serialMenu");
+        var current = serialMenu.value;
+        var first = known === null;
+        var before = known || {};
+        known = {};
+        ports.forEach(function(p) { known[p.address] = true; });
+
+        // Uploads restart the board, so its port disappears and comes back: stay calm then.
+        var quiet = Code.jobRunning || Date.now() < quietUntil;
+        var currentValid = current && current !== 'none';
+        Code.fillPortMenu(ports, current);
+        if (quiet) return;
+
+        if (currentValid && !known[current] && before[current]) {
+            Code.notify('plug', 'Board unplugged', current + ' was disconnected. Plug it back in to continue.');
+            document.getElementById('portSelected_span').textContent = ' : ' + current + ' (unplugged)';
+        }
+        var added = ports.filter(function(p) { return first || !before[p.address]; });
+        if (!added.length) return;
+        var stillThere = currentValid && known[current];
+        var detected = added.filter(function(p) { return p.detected; });
+        // A recognised board always wins; an unknown one only if nothing is selected (or the old port is gone).
+        var pick = detected.length ? detected[0] : (!stillThere && added.length === 1 ? added[0] : null);
+        if (!pick || (first && stillThere && pick.address === current)) return;
+        if (first && stillThere) return;          // page just opened with a working selection: keep it
+
+        serialMenu.value = pick.address;
+        Code.setPort();
+        if (pick.detected) {
+            var switched = Code.suggestBoard(pick, { auto: true, quiet: true });
+            Code.notify('ok', pick.detected.name + ' connected', (switched ? 'Board and port selected: ' : 'Port selected: ') + pick.address);
+        } else {
+            Code.notify('ok', 'Board connected on ' + pick.address, 'Port selected. Choose your board type with List Boards if needed.');
+        }
+    }
+
+    function init() {
+        // Inside the app, or once this browser has talked to the agent before, start right away.
+        // (On a first visit we wait, so the browser doesn't ask for permission before it's needed.)
+        var seen = false;
+        try { seen = localStorage.getItem('cairoAgentSeen') === '1'; } catch (e) { }
+        if (!CairoAgent.isApp() && !seen) return;
+        CairoAgent.find().then(function(agent) { if (agent) start(); });
+    }
+
+    return {
+        start: start,
+        init: init,
+        quiet: function(ms) { quietUntil = Date.now() + ms; }
+    };
+})();
+
+/** A small, non-blocking notice in the corner (for things that happen by themselves). */
+Code.notify = function(kind, title, text) {
+    var box = document.getElementById('cairoNotice');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'cairoNotice';
+        box.className = 'cairo-notice';
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        box.innerHTML = '<i></i><div><b></b><span></span></div>';
+        box.onclick = function() { box.classList.remove('show'); };
+        document.body.appendChild(box);
+    }
+    box.querySelector('i').className = kind === 'plug' ? 'fas fa-plug' : 'fas fa-check-circle';
+    box.classList.toggle('is-warn', kind === 'plug');
+    box.querySelector('b').textContent = title;
+    box.querySelector('span').textContent = text;
+    box.classList.add('show');
+    clearTimeout(Code.notify.timer);
+    Code.notify.timer = setTimeout(function() { box.classList.remove('show'); }, 5000);
 };
 
 /**
@@ -205,22 +309,26 @@ Code.detectBoard = function(port) {
     return null;   // a USB-serial chip (CH340, CP210x...) can be many boards
 };
 
-/** Selects the detected board, or offers to switch when another board is chosen. */
-Code.suggestBoard = function(port) {
+/**
+ * Selects the detected board. options.auto: switch without asking (the board
+ * was just plugged in); options.quiet: no popup. Returns true if it switched.
+ */
+Code.suggestBoard = function(port, options) {
+    options = options || {};
     var current = Code.getStringParamFromUrl('board', '');
     var ids = port.detected.ids;
-    if (ids.indexOf(current) !== -1) return;                     // already right
+    if (ids.indexOf(current) !== -1) return false;               // already right
     var target = ids[0];
     var targetName = profile[target][0].description || target;
     var switchTo = function() {
         var selector = document.getElementById('boardDescriptionSelector');
         selector.value = target;
         Code.changeBoard();
-        showCairoToast('success', 'Board selected', targetName + ' on ' + port.address + '.');
+        if (!options.quiet) Code.notify('ok', 'Board selected', targetName + ' on ' + port.address);
     };
-    if (!current || !profile[current] || current === 'none') {
-        switchTo();                                                // nothing chosen yet: choose it
-        return;
+    if (options.auto || !current || !profile[current] || current === 'none') {
+        switchTo();                                                // plugged in, or nothing chosen yet
+        return true;
     }
     showCairoToast('success', 'Board detected on ' + port.address,
         'This looks like a ' + port.detected.name + ', but "' + (profile[current][0].description || current) + '" is selected.', 0,
@@ -552,6 +660,7 @@ Code.runJob = function(mode) {
 
     Code.uploadCode(code, boardId, mode, function(status, response, errorInfo) {
         Code.jobRunning = false;
+        Code.autoDetect.quiet(6000);                // the board's port comes back after an upload
         Code.progress.finish(status == 200);
         if (response) Code.showOutput(response);       // older agents send all the output at the end
 
@@ -962,3 +1071,5 @@ function toggleDisplayHelpModal() {
     }
     HelpModalDisplay_ = !HelpModalDisplay_;
 }
+// Start automatic board detection once the page has loaded.
+window.addEventListener('load', function() { Code.autoDetect.init(); });

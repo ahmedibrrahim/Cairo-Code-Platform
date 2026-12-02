@@ -28,6 +28,9 @@ var CairoAgent = (function() {
     var finding = null;      // the search in progress
     var socketPromise = null;
 
+    /** Remembers that this browser has reached the agent (so board detection can start on the next visit). */
+    function markSeen() { try { localStorage.setItem('cairoAgentSeen', '1'); } catch (e) { } }
+
     function remember(port) { try { localStorage.setItem(STORE_KEY, String(port)); } catch (e) { } }
     function remembered() { try { return parseInt(localStorage.getItem(STORE_KEY), 10) || null; } catch (e) { return null; } }
 
@@ -132,7 +135,7 @@ var CairoAgent = (function() {
             if (last && order.indexOf(last) !== -1) order = [last].concat(order.filter(function(p) { return p !== last; }));
             for (var i = 0; i < order.length; i++) {      // one at a time: closed ports answer instantly
                 var hit = await probe('http://127.0.0.1:' + order[i]);
-                if (hit) { remember(order[i]); return (found = hit); }
+                if (hit) { remember(order[i]); markSeen(); return (found = hit); }
             }
             return null;
         })().finally(function() { finding = null; });
