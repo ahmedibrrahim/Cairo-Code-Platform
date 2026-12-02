@@ -229,6 +229,7 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 
 - **Verify Code** compiles the sketch and reports whether it is correct, without touching the robot.
 - **Upload** compiles and flashes the program to the board.
+- **Automatic board detection:** plug in a board and the playground selects its port, and for the Cairo Robot Kit, ESP32-S3 boards and original Arduinos the board too, with a small notice in the corner. Unplugging is noticed as well. It starts by itself inside the app, and on the website once the browser has reached the agent once.
 - **List COM Port** asks Cairo Code Agent which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means. It names each port's board or USB chip, picks the port when there's only one board, and selects (or offers) the right board for the Cairo Robot Kit and other ESP32-S3 boards. **Upload** and **Serial Monitor** do this by themselves when no port is chosen yet.
 - **Live progress:** a progress bar under the code panel shows each step (finding libraries, compiling, writing to the board) with a percentage and the time so far, while the output panel fills in live. Tick **Detailed compilation** to see every compiler command.
 - **Status popups** say clearly whether a step succeeded or failed.
