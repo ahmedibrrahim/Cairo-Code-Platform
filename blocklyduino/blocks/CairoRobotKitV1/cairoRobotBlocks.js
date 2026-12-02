@@ -1,7 +1,7 @@
 'use strict';
 
 // Block colours for the Cairo Robot Kit. Keep these in sync with the category
-// colours in blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.json
+// colours in blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.js
 var CAIRO_COLOURS = {
     motors:  '#00968B',
     servo:   '#0B93AE',

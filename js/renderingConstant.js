@@ -13,7 +13,7 @@
  * Create select listing for various dropdown menus
  */
 Code.renderingConstantsInit = function() {
-	/* add boards from list in boards.json
+	/* add boards from list in boards_data.js
 	 * in both boardMenu, hidden, but used for compilation,
 	 * and boardDescriptionSelector in boards modal */
     // for (var k in profile) {

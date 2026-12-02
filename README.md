@@ -12,6 +12,7 @@
 ![Arduino CLI](https://img.shields.io/badge/Arduino%20CLI-compile%20%26%20upload-00979D?style=for-the-badge&logo=arduino&logoColor=white)
 ![Blockly](https://img.shields.io/badge/Blockly-Zelos%20blocks-3D7BE0?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-FF6A3D?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-beta-9FE3DC?style=for-the-badge)
 
 [What's inside](#whats-inside) &nbsp;·&nbsp; [Boards](#supported-boards) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Robot blocks](#cairo-robot-kit-blocks) &nbsp;·&nbsp; [Arduino & ESP32 blocks](#arduino--esp32-blocks) &nbsp;·&nbsp; [Verify & Upload](#verify--upload) &nbsp;·&nbsp; [The redesign](#the-redesign) &nbsp;·&nbsp; [Run it](#run-it-locally) &nbsp;·&nbsp; [Credits](#credits)
 
@@ -26,6 +27,8 @@
 <br>
 
 ## What is this?
+
+> **Beta.** The playground works and is tested on the Cairo Robot Kit, and we are still improving it. If something goes wrong, please [report it](https://github.com/ahmedibrrahim/Cairo-Code-Platform/issues).
 
 **Cairo Coding Playground** is the block-based programming platform by [**Make Some Stuff**](https://makesomestuff.org). It was built for the **Cairo Robot Kit V1**, our educational, car-shaped robot built around the **ESP32-S3**, and it now also programs the most popular **ESP32** and **Arduino** boards.
 
@@ -91,7 +94,7 @@ Pick a board with **List Boards**. Boards are grouped into families, and each on
 | **Arduino** | Arduino Uno | Arduino | `arduino:avr:uno` |
 | **Arduino** | Arduino Nano | Arduino | `arduino:avr:nano:cpu=atmega328old` |
 
-When you switch boards, the toolbox changes to that board's blocks, and the blocks already in your workspace update their pin lists. Adding a board takes one entry in [`blocklyduino/js/boards.json`](blocklyduino/js/boards.json) plus a picture.
+When you switch boards, the toolbox changes to that board's blocks, and the blocks already in your workspace update their pin lists. Adding a board takes one entry in [`blocklyduino/js/boards_data.js`](blocklyduino/js/boards_data.js) plus a picture.
 
 <br>
 
@@ -226,11 +229,12 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 
 - **Verify Code** compiles the sketch and reports whether it is correct, without touching the robot.
 - **Upload** compiles and flashes the program to the board.
-- **List COM Port** asks Cairo Code Agent which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means.
+- **List COM Port** asks Cairo Code Agent which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means. It names each port's board or USB chip, picks the port when there's only one board, and selects (or offers) the right board for the Cairo Robot Kit and other ESP32-S3 boards. **Upload** and **Serial Monitor** do this by themselves when no port is chosen yet.
 - **Live progress:** a progress bar under the code panel shows each step (finding libraries, compiling, writing to the board) with a percentage and the time so far, while the output panel fills in live. Tick **Detailed compilation** to see every compiler command.
 - **Status popups** say clearly whether a step succeeded or failed.
-- **Serial Monitor** streams the robot's serial output into the page in real time, with Start and Stop. It pauses by itself during an upload and comes back afterwards.
-- If Cairo Code Agent isn't running, the platform says so and links to the download. If no board or port is selected yet, it says that too, in plain language.
+- **Serial Monitor** streams the robot's serial output into the page in real time. Its tools sit in the bar under the code: **Text / Plotter**, the **speed** (baud rate), **Clear** and **Save** (text, or CSV from the plotter). It pauses by itself during an upload and comes back afterwards.
+- **Serial Plotter** turns numbers into live graphs, with four views: **Line** (values over time, with values under the pointer), **Bars** (latest values with their lowest and highest), **Gauges** (dials) and **X-Y** (one value against another). Click a value's name to hide or show it, pause the graph, or save it as a picture. It reads the Arduino IDE plotter format: `temp:23.5,light:512` or just `23.5 512`.
+- If Cairo Code Agent can't be reached, the platform explains why in plain words and how to fix it: the app isn't running (with a download button), Brave is blocking it, local access was turned off in Chrome or Edge, or Safari (which can't reach apps on the computer).
 
 <details>
 <summary><b>For developers: talking to Cairo Code Agent</b></summary>
@@ -243,12 +247,13 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 |---|---|
 | `GET /api/health` | Confirms it's the agent, and whether its tools are ready |
 | `GET /api/list-ports` | Returns the serial ports of connected boards |
+| `GET /api/ports` | The same, with each port's USB IDs, chip and recognised boards (used for board detection) |
 | `POST /api/build` | Same body plus `verbose`; streams progress and output lines while it works (used when the agent supports it) |
 | `POST /api/upload` | Body: `{ code, board, mode, port }`. `mode` is `"verify"` (compile only) or `"upload"` (compile and flash). `200` on success; `500` on a compile or upload failure, with a plain-language tip in the `X-Cairo-Hint` header; `409` busy; `503` still installing |
 | Socket.IO `start-monitor` / `stop-monitor` | Start or stop reading a serial port (`{ port, baud }`) |
 | Socket.IO `serial-data` · `monitor-state` | Serial output, and monitor start / pause / stop events |
 
-The Socket.IO client script is loaded from the agent itself. Each board's Arduino CLI identifier is its `upload_arg` in `blocklyduino/js/boards.json` (see [Supported boards](#supported-boards)), and the frontend sends it to the agent as `board`. The agent only accepts web pages from `https://makesomestuff.org`, its own offline copy, and VS Code Live Server on port 5500. The full API is in the [agent's README](https://github.com/ahmedibrrahim/Cairo-Code-Agent#for-developers).
+The Socket.IO client script is loaded from the agent itself. Each board's Arduino CLI identifier is its `upload_arg` in `blocklyduino/js/boards_data.js` (see [Supported boards](#supported-boards)), and the frontend sends it to the agent as `board`. The agent only accepts the web addresses in its `ALLOWED_ORIGINS` setting, its own offline copy, and VS Code Live Server on port 5500. The full API is in the [agent's README](https://github.com/ahmedibrrahim/Cairo-Code-Agent#for-developers).
 
 </details>
 
@@ -318,16 +323,19 @@ Blocks and code generation work right away. To **Verify** and **Upload**, instal
 | `css/fonts/` | Self-hosted Inter, Space Grotesk and JetBrains Mono, with their licences |
 | `blocklyduino/themes/cairo_theme.js` | Block colour palette and block font |
 | `blocklyduino/blocks/CairoRobotKitV1/` | The 19 Cairo robot block definitions |
-| `blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.json` | The Cairo Robot Kit toolbox categories |
+| `blocklyduino/toolbox/toolbox_cairo_robot_kit_v1.js` | The Cairo Robot Kit toolbox categories |
 | `blocklyduino/arduino/addon/cairo_robot.js` | Arduino code generators for the robot blocks |
 | `blocklyduino/blocks/mss/mss_blocks.js` | The 45 Arduino / ESP32 blocks |
 | `blocklyduino/arduino/mss/mss_generators.js` | Arduino code for those blocks, per board family |
-| `blocklyduino/toolbox/toolbox_mss_boards.json` | The Arduino, ESP32 and ESP32-S3 toolboxes |
-| `blocklyduino/js/boards.json` | The boards: details, picture, toolbox and Arduino CLI identifier |
+| `blocklyduino/toolbox/toolbox_mss_boards.js` | The Arduino, ESP32 and ESP32-S3 toolboxes |
+| `blocklyduino/js/boards_data.js` | The boards: details, picture, toolbox and Arduino CLI identifier |
 | `blocklyduino/media/boards/` | The board illustrations |
 | `js/cairo_dialog.js` · `js/cairo_help.js` | The Cairo dialogs and the About & Help content |
 | `js/buttons_functions.js` | Verify, upload, port list and serial monitor wiring |
 | `js/cairo_agent.js` | Finds the Cairo Code Agent app on this computer |
+| `js/cairo_serial.js` | The serial monitor tools and the plotter |
+| `.github/workflows/pages.yml` | Publishes the playground to GitHub Pages (when you choose to) |
+| `SECURITY.md` | How to report a security problem |
 | `docs/images/` | Images used in this README |
 
 Everything else is BlocklyDuino v2, Blockly and their dependencies.
@@ -379,6 +387,12 @@ This project stands on the work of many generous open-source authors. The Cairo 
 BlocklyDuino itself was inspired by [ardublock](https://github.com/taweili/ardublock) and [modkit](http://www.modk.it/), and BlocklyDuino v2 by [Blockly@rduino](https://github.com/technologiescollege/Blockly-at-rduino), [ardublockly](https://github.com/carlosperate/ardublockly), [Blocklino](https://github.com/fontainejp/blocklino) and STudio4Education. Thank you all.
 
 The upstream project also offers an [Electron version](https://github.com/BlocklyDuino/BlocklyDuino2Electron) with the Arduino CLI embedded, which is worth a look if you want a general-purpose Arduino setup.
+
+<br>
+
+## Use at your own risk
+
+The Cairo Coding Playground and Cairo Code Agent are free beta software, provided "as is", without any warranty. Make Some Stuff is not responsible for any damage or loss that may come from using them, including damage to computers, boards, robots or other hardware, lost work or data, or injury. Children should build and power electronics with an adult, and everyone should follow the safety instructions of every part they use (batteries, motors, chargers). The full terms are in the GNU General Public License v3, sections 15 and 16.
 
 <br>
 

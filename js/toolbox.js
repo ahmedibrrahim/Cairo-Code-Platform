@@ -40,7 +40,7 @@ Code.buildToolbox = function() {
     // set the toolbox from url 
     var toolboxIds = Code.getStringParamFromUrl('toolboxids', '');
     var boardSelected = Code.getStringParamFromUrl('board', '');
-    // Each board shows its own blocks ("toolbox" in boards.json). With no board
+    // Each board shows its own blocks ("toolbox" in boards_data.js). With no board
     // selected yet, the Cairo Robot Kit blocks are shown.
     var boardToolbox = (boardSelected && typeof profile !== 'undefined' && profile[boardSelected] &&
         profile[boardSelected][0].toolbox) || 'CairoRobotCategoryItems';

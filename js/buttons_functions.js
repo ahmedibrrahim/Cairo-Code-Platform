@@ -129,18 +129,20 @@ Code.portsListModalShow = function() {
     window.addEventListener('click', Code.portsListModalHide, 'once');
 };
 
-Code.refreshPorts = function() {
+Code.refreshPorts = function(options) {
+    options = options || {};
     var serialMenu = document.getElementById("serialMenu");
     var previous = serialMenu.value;
     Code.setPortMenuMessage('Scanning...');
 
-    CairoAgent.find().then(function(agent) {
+    return CairoAgent.find().then(function(agent) {
         if (!agent) {
             Code.setPortMenuMessage('Cairo Code Agent is not running');
-            Code.showAgentMissing();
-            return;
+            if (!options.quiet) Code.showAgentMissing();
+            return [];
         }
-        return fetch(CairoAgent.url('/api/list-ports'), { cache: 'no-store' })
+        // /api/ports gives each port's USB chip and the board arduino-cli recognises.
+        return fetch(CairoAgent.url('/api/ports'), { cache: 'no-store' })
             .then(function(response) {
                 if (response.status === 503) throw new Error('installing');
                 if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -149,21 +151,80 @@ Code.refreshPorts = function() {
             .then(function(ports) {
                 if (!ports.length) {
                     Code.setPortMenuMessage('No devices found');
-                    return;
+                    return [];
                 }
                 serialMenu.textContent = '';
                 ports.forEach(function(port) {
+                    port.detected = Code.detectBoard(port);
                     var option = document.createElement("option");
-                    option.value = port;
-                    option.text = port;
+                    option.value = port.address;
+                    var what = port.detected ? port.detected.name : (port.chip || '');
+                    option.text = port.address + (what ? '  —  ' + what : '');
                     serialMenu.appendChild(option);
                 });
-                if (ports.indexOf(previous) !== -1) serialMenu.value = previous;
+                // Keep the chosen port; otherwise pick the only port, or the one with a known board.
+                var known = ports.filter(function(p) { return p.detected; });
+                var pick = ports.some(function(p) { return p.address === previous; }) ? previous
+                    : ports.length === 1 ? ports[0].address
+                    : known.length === 1 ? known[0].address : null;
+                if (pick) {
+                    serialMenu.value = pick;
+                    // In the port window the learner confirms with OK; otherwise use it right away.
+                    if (!document.getElementById('portListModal').classList.contains('show')) Code.setPort();
+                    var chosen = ports.filter(function(p) { return p.address === pick; })[0];
+                    if (chosen.detected) Code.suggestBoard(chosen);
+                }
+                return ports;
             });
     }).catch(function(err) {
         console.error("Port fetch error:", err);
         Code.setPortMenuMessage(err.message === 'installing' ? 'Cairo Code Agent is still installing its tools' : 'Could not scan the ports');
+        return [];
     });
+};
+
+/**
+ * Which playground board is plugged into this port?
+ * Uses the board arduino-cli recognises, or the USB chip's ID.
+ * Returns { ids: [board ids], name } or null when it can't tell.
+ */
+Code.detectBoard = function(port) {
+    var boardIds = Object.keys(profile).filter(function(id) { return id !== 'none' && id !== 'default' && profile[id][0]; });
+    var base = function(fqbn) { return String(fqbn || '').split(':').slice(0, 3).join(':'); };
+    // 1. arduino-cli knows the board (for example an original Arduino Uno)
+    for (var i = 0; i < (port.boards || []).length; i++) {
+        var fqbn = base(port.boards[i].fqbn);
+        var ids = boardIds.filter(function(id) { return base(profile[id][0].upload_arg) === fqbn; });
+        if (ids.length) return { ids: ids, name: profile[ids[0]][0].description || port.boards[i].name };
+    }
+    // 2. Espressif's own USB (the Cairo Robot Kit and other ESP32-S3 boards)
+    if (String(port.vid || '').toLowerCase() === '0x303a') {
+        var s3 = ['Cairo_Robot_Kit_ESP32S3', 'esp32s3'].filter(function(id) { return profile[id]; });
+        if (s3.length) return { ids: s3, name: 'Cairo Robot Kit / ESP32-S3' };
+    }
+    return null;   // a USB-serial chip (CH340, CP210x...) can be many boards
+};
+
+/** Selects the detected board, or offers to switch when another board is chosen. */
+Code.suggestBoard = function(port) {
+    var current = Code.getStringParamFromUrl('board', '');
+    var ids = port.detected.ids;
+    if (ids.indexOf(current) !== -1) return;                     // already right
+    var target = ids[0];
+    var targetName = profile[target][0].description || target;
+    var switchTo = function() {
+        var selector = document.getElementById('boardDescriptionSelector');
+        selector.value = target;
+        Code.changeBoard();
+        showCairoToast('success', 'Board selected', targetName + ' on ' + port.address + '.');
+    };
+    if (!current || !profile[current] || current === 'none') {
+        switchTo();                                                // nothing chosen yet: choose it
+        return;
+    }
+    showCairoToast('success', 'Board detected on ' + port.address,
+        'This looks like a ' + port.detected.name + ', but "' + (profile[current][0].description || current) + '" is selected.', 0,
+        { label: 'Use ' + targetName, onClick: switchTo });
 };
 
 Code.setPortMenuMessage = function(text) {
@@ -175,12 +236,13 @@ Code.setPortMenuMessage = function(text) {
     serialMenu.appendChild(option);
 };
 
-/** Explains how to get Cairo Code Agent when it can't be found. */
+/** Explains, in plain words, why Cairo Code Agent can't be reached and how to fix it. */
 Code.showAgentMissing = function() {
-    showCairoToast('error', "Cairo Code Agent isn't running",
-        'Start the Cairo Code Agent app on this computer, then try again. ' +
-        "Don't have it yet? Download it for free.", 0,
-        { label: 'Download Cairo Code Agent', url: CairoAgent.DOWNLOAD_URL });
+    CairoAgent.diagnose().then(function(d) {
+        var text = d.message + (d.steps.length ? '\n\n' + d.steps.map(function(step, i) { return (i + 1) + '. ' + step; }).join('\n') : '');
+        showCairoToast('error', d.title, text, 0,
+            d.download ? { label: 'Download Cairo Code Agent', url: CairoAgent.DOWNLOAD_URL } : null);
+    });
 };
 
 
@@ -330,7 +392,7 @@ Code.saveCodeFile = function() {
  * @param {string} title
  * @param {string} message
  * @param {number} [duration=3500] Auto-dismiss delay in ms (0 to stay open)
- * @param {{label: string, url: string}} [action] Optional button that opens a web page
+ * @param {{label: string, url?: string, onClick?: function}} [action] Optional button that opens a web page or runs onClick
  */
 function showCairoToast(type, title, message, duration, action) {
     var isBusy = (type === 'info');
@@ -386,7 +448,14 @@ function showCairoToast(type, title, message, duration, action) {
     var actionsEl = document.createElement('div');
     actionsEl.className = 'cairo-toast-actions';
 
-    if (action && action.url) {
+    if (action && action.onClick) {
+        var actionButton = document.createElement('button');
+        actionButton.type = 'button';
+        actionButton.className = 'cairo-toast-btn cairo-toast-link';
+        actionButton.textContent = action.label || 'OK';
+        actionButton.addEventListener('click', function() { forceDismiss(); action.onClick(); });
+        actionsEl.appendChild(actionButton);
+    } else if (action && action.url) {
         var actionBtn = document.createElement('a');
         actionBtn.className = 'cairo-toast-btn cairo-toast-link';
         actionBtn.href = action.url;
@@ -452,11 +521,13 @@ Code.verifyCodeFile = function() {
 /** Compiles the program and sends it to the board through Cairo Code Agent. */
 Code.uploadCodeFile = function() {
     var selectedPort = document.getElementById("serialMenu").value;
-    if (!selectedPort || selectedPort === 'none') {
-        showCairoToast('error', 'No port selected', "Plug in your board, then choose its port with 'List COM Port'.");
-        return;
-    }
-    Code.runJob('upload');
+    if (selectedPort && selectedPort !== 'none') return Code.runJob('upload');
+    // No port chosen yet: look for the board, and use it if there's exactly one.
+    Code.refreshPorts().then(function() {
+        var port = document.getElementById("serialMenu").value;
+        if (port && port !== 'none') Code.runJob('upload');
+        else showCairoToast('error', 'No port selected', "Plug in your board, then choose its port with 'List COM Port'.");
+    });
 };
 
 /* ---------------- Verify / Upload with live progress ----------------
@@ -611,7 +682,7 @@ Code.agentErrorText = function(status, text) {
  * onEvent(event) - live progress ({ t: 'progress', percent, label } or { t: 'log', text }).
  */
 Code.uploadCode = function(code, boardId, mode, callback, onEvent) {
-    // Arduino CLI board identifiers, used when boards.json has no upload_arg.
+    // Arduino CLI board identifiers, used when boards_data.js has no upload_arg.
     var boardSpecs = {
         "arduino_nano": "arduino:avr:nano:cpu=atmega328old",
         "arduino_uno": "arduino:avr:uno",
@@ -620,7 +691,7 @@ Code.uploadCode = function(code, boardId, mode, callback, onEvent) {
         "esp32": "esp32:esp32:esp32" //Normal ESP32 dev board
     };
 
-    // Use the board's own Arduino CLI identifier from boards.json (upload_arg),
+    // Use the board's own Arduino CLI identifier from boards_data.js (upload_arg),
     // then the list above as a backup.
     var selectedBoard = (profile[boardId] && profile[boardId][0].upload_arg) || boardSpecs[boardId];
     if (!selectedBoard || selectedBoard === "none") {
@@ -703,72 +774,10 @@ Code.legacyBuild = function(payload, callback) {
 };
 
 /* ---------------- Serial monitor ----------------
- * Runs through Cairo Code Agent. During an upload the agent pauses the
- * monitor (the board's port can only be used by one program at a time) and
- * starts it again afterwards.
+ * The monitor, its toolbar and the plotter live in js/cairo_serial.js.
  */
-var isMonitoring = false;
-var monitorSocketReady = false;
-
-Code.setMonitorButton = function(on) {
-    isMonitoring = on;
-    var button = document.getElementById('serialConnectButton');
-    if (!button) return;
-    button.classList.toggle('monitoring', on);
-    button.title = on ? 'Stop the serial monitor' : 'Start the serial monitor';
-};
-
-Code.appendSerial = function(text) {
-    var element = document.getElementById("content_serial");
-    if (!element) return;
-    element.textContent += text;
-    if (element.textContent.length > 100000) element.textContent = element.textContent.slice(-80000);   // keep it light
-    element.scrollTop = element.scrollHeight; // Auto-scroll
-};
-
 Code.serialMonitor = function() {
-    const port = document.getElementById('serialMenu').value;
-    const element = document.getElementById("content_serial");
-
-    if (isMonitoring) {
-        CairoAgent.socket().then(function(socket) { if (socket) socket.emit('stop-monitor'); });
-        Code.appendSerial("\n--- Monitor Stopped ---\n");
-        Code.setMonitorButton(false);
-        return;
-    }
-
-    // Safety check: Don't start if no real port is selected
-    if (port === "none" || !port) {
-        showCairoToast('error', 'No port selected', "Choose your board's port with 'List COM Port' first.");
-        return;
-    }
-
-    CairoAgent.socket().then(function(socket) {
-        if (!socket) {
-            Code.showAgentMissing();
-            return;
-        }
-        if (!monitorSocketReady) {
-            monitorSocketReady = true;
-            // Data coming from the board
-            socket.on('serial-data', function(data) { Code.appendSerial(data); });
-            // The agent tells us when the monitor really starts, stops or pauses for an upload
-            socket.on('monitor-state', function(state) {
-                if (state.running) Code.setMonitorButton(true);
-                else if (state.reason === 'error' && isMonitoring) {
-                    Code.appendSerial("\n--- Monitor closed: is the board still connected? ---\n");
-                    Code.setMonitorButton(false);
-                }
-            });
-            socket.on('disconnect', function() {
-                if (isMonitoring) Code.appendSerial("\n--- Lost the connection to Cairo Code Agent ---\n");
-                Code.setMonitorButton(false);
-            });
-        }
-        if (element) element.textContent = "--- Monitor Started on " + port + " ---\n";
-        socket.emit('start-monitor', { port: port, baud: 115200 });
-        Code.setMonitorButton(true);
-    });
+    CairoSerial.toggle();
 };
 
 /**

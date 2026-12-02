@@ -1,0 +1,50 @@
+# Publishes the Cairo Coding Playground to GitHub Pages (only the files the
+# playground needs: no tools/, TclHTTPD/ or docs/).
+#
+# To use it (one time): GitHub > Settings > Pages > Source: "GitHub Actions".
+# For your own address (for example code.makesomestuff.org), type it under
+# "Custom domain" there, and add a CNAME record at your domain's DNS provider:
+#   code  ->  ahmedibrrahim.github.io
+# Then tick "Enforce HTTPS".
+#
+# Run it: Actions > "Publish to GitHub Pages" > Run workflow.
+# (To publish on every change to main, add "push: branches: [main]" under "on:".)
+
+name: Publish to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Keep only the playground's own files
+        run: |
+          mkdir _site
+          rsync -a ./ _site/ \
+            --exclude '.git' --exclude '.github' --exclude '_site' \
+            --exclude 'tools' --exclude 'TclHTTPD' --exclude 'docs' \
+            --exclude '.DS_Store' --exclude 'debug.log'
+          du -sh _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -14,12 +14,14 @@ var CAIRO_HELP_HTML =
     '<div class="ch-hero">' +
     '  <img src="./blocklyduino/media/MSS_Small_Logo.png" alt="Make Some Stuff logo" />' +
     '  <div>' +
-    '    <div class="ch-title">Cairo Coding Playground</div>' +
+    '    <div class="ch-title">Cairo Coding Playground <span class="ch-beta">Beta</span></div>' +
     '    <div class="ch-by">by <a href="https://makesomestuff.org" target="_blank" rel="noopener">Make Some Stuff</a></div>' +
     '  </div>' +
     '</div>' +
     '<p class="ch-lead">Block-based programming for the <b>Cairo Robot Kit</b>, ESP32 and Arduino boards. ' +
     'Snap blocks together, watch the Arduino code appear, and upload it to your robot with one click.</p>' +
+    '<p class="ch-note">This is a <b>beta</b> version: it works, and we are still improving it, so you may find small problems. ' +
+    'Please tell us with <b>Report a problem</b> below.</p>' +
 
     // ---------- Get started ----------
     '<h3>Get started</h3>' +
@@ -38,7 +40,8 @@ var CAIRO_HELP_HTML =
     '  <div class="ch-card"><b>Cairo Robot Kit blocks</b><span>Motors, servo, LEDs, ultrasonic and light sensors, touch display and serial printing.</span></div>' +
     '  <div class="ch-card"><b>One-click Verify &amp; Upload</b><span>Compile and flash your program straight from the browser, powered by the Arduino CLI.</span></div>' +
     '  <div class="ch-card"><b>Board families</b><span>Cairo Kits, ESP32 (ESP32-S3, ESP32) and Arduino (Uno, Nano), each with full details.</span></div>' +
-    '  <div class="ch-card"><b>Live serial monitor</b><span>See what your robot prints, in real time.</span></div>' +
+    '  <div class="ch-card"><b>Serial monitor &amp; plotter</b><span>See what your robot prints, or turn its numbers into live line, bar, gauge and X-Y graphs. Choose the speed, clear and save.</span></div>' +
+    '  <div class="ch-card"><b>Board detection</b><span>Plug in your kit and List COM Port finds it, picks its port and suggests the right board.</span></div>' +
     '  <div class="ch-card"><b>A brand-new interface</b><span>The Make Some Stuff look: rounded blocks, a labelled toolbar and clear status.</span></div>' +
     '  <div class="ch-card"><b>Clear feedback</b><span>Friendly messages tell you when something worked, or what to fix.</span></div>' +
     '</div>' +
@@ -49,6 +52,8 @@ var CAIRO_HELP_HTML =
     '  <li>Save your work with <b>Save as Cairo Code file</b> in the menu, and open it again with <b>Load Cairo Code file</b>.</li>' +
     '  <li>The code panel is <b>READ-ONLY</b> by default. Flip its switch to <b>EDITING</b> to type in it (your typing is replaced when blocks change).</li>' +
     '  <li>Press <kbd>Shift</kbd> + <kbd>Ctrl</kbd> + <kbd>K</kbd> to move around the blocks with the keyboard.</li>' +
+    '  <li>For the <b>Plotter</b>, print one line per reading, like <code>temp:23.5,light:512</code> or just <code>23.5 512</code>.</li>' +
+    '  <li>The Serial Monitor speed must match <code>Serial.begin()</code> in your program (115200 for the Cairo kit).</li>' +
     '</ul>' +
 
     // ---------- Links ----------
@@ -67,6 +72,13 @@ var CAIRO_HELP_HTML =
     'It is powered by Google\'s <a href="https://developers.google.com/blockly" target="_blank" rel="noopener">Blockly</a>, the ' +
     '<a href="https://github.com/arduino/arduino-cli" target="_blank" rel="noopener">Arduino CLI</a> and the ' +
     '<a href="https://ace.c9.io/" target="_blank" rel="noopener">Ace</a> code editor. Thank you all.</p>' +
+    // ---------- Disclaimer ----------
+    '<h3>Use at your own risk</h3>' +
+    '<p class="ch-disclaimer">Cairo Coding Playground and Cairo Code Agent are free beta software, provided “as is”, without any warranty. ' +
+    'Make Some Stuff is not responsible for any damage or loss that may come from using them, including damage to computers, boards, ' +
+    'robots or other hardware, lost work or data, or injury. Children should build and power electronics with an adult, and everyone ' +
+    'should follow the safety instructions of every part they use (batteries, motors, chargers). By using this software you accept these terms. ' +
+    'The full terms are in the GNU General Public License v3 (sections 15 and 16).</p>' +
     '<p class="ch-footer">Developed with ❤️ by Make Some Stuff · GNU GPL v3</p>' +
 
     '</div>';
