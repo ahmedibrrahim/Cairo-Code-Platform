@@ -923,9 +923,10 @@ body:has(#copyCodeButton[style*="visibility: visible"]) #editorReadOnlyToggle {
     height: 32px;
     padding: 0 14px;
     background-color: var(--c-ink);
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='6'><rect y='1' width='44' height='4' rx='2' fill='%2300A99D' fill-opacity='.8'/></svg>");
+    /* resize grip: a small pill on the top edge, clear of the bar's buttons */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='3'><rect width='40' height='3' rx='1.5' fill='%2300A99D' fill-opacity='.75'/></svg>");
     background-repeat: no-repeat;
-    background-position: center;
+    background-position: center 2px;
     border-top: 1px solid var(--c-ink-3);
 }
 
@@ -2598,8 +2599,62 @@ select:not([size]):not([multiple]):focus-visible {
 
 .serial-tools select option,
 .sp-actions select option {
-    background: var(--c-ink);
+    background: #0C3337;
     color: #DDF4F1;
+}
+
+/* Dark drop-down lists for the monitor's selects (Chrome / Edge 135+) */
+@supports (appearance: base-select) {
+    .serial-tools select:not([size]):not([multiple])::picker(select),
+    .sp-actions select:not([size]):not([multiple])::picker(select) {
+        margin-top: 0;
+        margin-bottom: 6px;
+        padding: 5px;
+        min-width: anchor-size(width);
+        max-height: min(320px, 55vh);
+        border: 1px solid rgba(159, 227, 220, .22);
+        border-radius: 12px;
+        background: #0C3337;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+    }
+
+    .serial-tools select:not([size]):not([multiple]) option,
+    .sp-actions select:not([size]):not([multiple]) option {
+        min-height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: transparent;
+        color: #DDF4F1;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    .serial-tools select:not([size]):not([multiple]) option:not(:disabled):hover,
+    .serial-tools select:not([size]):not([multiple]) option:focus-visible,
+    .sp-actions select:not([size]):not([multiple]) option:not(:disabled):hover,
+    .sp-actions select:not([size]):not([multiple]) option:focus-visible {
+        background: rgba(45, 212, 191, .16);
+        color: #FFFFFF;
+    }
+
+    .serial-tools select:not([size]):not([multiple]) option:checked,
+    .sp-actions select:not([size]):not([multiple]) option:checked {
+        background: rgba(45, 212, 191, .26);
+        color: #9FE3DC;
+        font-weight: 700;
+    }
+
+    .serial-tools select:not([size]):not([multiple]) option::checkmark,
+    .sp-actions select:not([size]):not([multiple]) option::checkmark {
+        color: #5EE3B0;
+    }
+
+    .serial-tools select:not([size]):not([multiple]):open,
+    .sp-actions select:not([size]):not([multiple]):open {
+        border-color: var(--c-brand);
+        box-shadow: 0 0 0 2px rgba(0, 169, 157, .35);
+    }
 }
 
 .serial-icon {
@@ -2625,15 +2680,113 @@ select:not([size]):not([multiple]):focus-visible {
     color: #9FE3DC;
 }
 
-/* a small dot when the monitor is live */
-.serial-tools.is-live .serial-seg::before {
-    content: "";
-    align-self: center;
+/* Monitor on / off label */
+.serial-state {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 9px 0 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+    color: rgba(255, 255, 255, .6);
+    font: 600 11px var(--font-ui);
+    white-space: nowrap;
+}
+
+.serial-state i {
+    flex: none;
     width: 7px;
     height: 7px;
-    margin: 0 4px 0 6px;
     border-radius: 50%;
+    background: rgba(255, 255, 255, .35);
+}
+
+.serial-state.is-on {
+    background: rgba(94, 227, 176, .12);
+    color: #5EE3B0;
+}
+
+.serial-state.is-on i {
     background: #5EE3B0;
+    box-shadow: 0 0 0 3px rgba(94, 227, 176, .18);
+}
+
+.serial-state.is-waiting {
+    background: rgba(250, 204, 21, .12);
+    color: #FACC15;
+}
+
+.serial-state.is-waiting i {
+    background: #FACC15;
+}
+
+/* Save menu: text or spreadsheet */
+.serial-save-menu {
+    position: fixed;
+    z-index: 1000;
+    min-width: 250px;
+    padding: 5px;
+    border: 1px solid rgba(159, 227, 220, .22);
+    border-radius: 12px;
+    background: #0C3337;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+}
+
+.serial-save-menu[hidden] {
+    display: none;
+}
+
+.serial-save-menu .ssm-title {
+    padding: 6px 10px 4px;
+    color: rgba(221, 244, 241, .6);
+    font: 600 11px var(--font-ui);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.serial-save-menu button {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #DDF4F1;
+    text-align: left;
+    cursor: pointer;
+}
+
+.serial-save-menu button:hover:not(:disabled),
+.serial-save-menu button:focus-visible {
+    background: rgba(45, 212, 191, .16);
+    outline: none;
+}
+
+.serial-save-menu button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.serial-save-menu button i {
+    width: 16px;
+    margin-top: 2px;
+    color: #5EE3B0;
+    text-align: center;
+}
+
+.serial-save-menu button b {
+    display: block;
+    font: 600 12.5px var(--font-ui);
+}
+
+.serial-save-menu button span {
+    display: block;
+    color: rgba(221, 244, 241, .6);
+    font: 11.5px var(--font-ui);
 }
 
 .serial-plot {
@@ -2712,6 +2865,11 @@ select:not([size]):not([multiple]):focus-visible {
 
 .sp-chip.off {
     opacity: .4;
+}
+
+.sp-chip.stale {
+    border-style: dashed;
+    opacity: .6;
 }
 
 .sp-actions {

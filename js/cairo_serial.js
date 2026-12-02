@@ -67,8 +67,18 @@ var CairoSerial = (function() {
             button.classList.toggle('monitoring', on);
             button.setAttribute('aria-pressed', on ? 'true' : 'false');   // (its title is also its visible label)
         }
-        var tools = $('serialTools');
-        if (tools) tools.classList.toggle('is-live', on);
+        setStateLabel(on ? 'on' : 'off');
+    }
+
+    /** The small "Monitor on / off" label in the bar. */
+    function setStateLabel(mode) {
+        var label = $('serialState');
+        if (!label) return;
+        label.classList.toggle('is-on', mode === 'on');
+        label.classList.toggle('is-waiting', mode === 'waiting');
+        label.querySelector('span').textContent = mode === 'on' ? 'Monitor on' : mode === 'waiting' ? 'Waiting for board' : 'Monitor off';
+        label.title = mode === 'on' ? 'The serial monitor is reading ' + (state.port || 'the board') + ' at ' + state.baud + ' baud'
+            : mode === 'waiting' ? 'Waiting for the board to come back after the upload' : 'The serial monitor is off. Press Serial Monitor to start it.';
     }
 
     function selectedPort() {
@@ -97,6 +107,7 @@ var CairoSerial = (function() {
                 if (!state.waitingShown) appendText('\n--- Waiting for the board to come back ---\n');
                 state.waitingShown = true;
                 setButton(true);
+                setStateLabel('waiting');
             }
             else if (s.running) setButton(true);
             else if (s.reason === 'error' && state.running) {
@@ -147,7 +158,11 @@ var CairoSerial = (function() {
     /* ================================================================ */
 
     function onData(chunk) {
+        if (state.waitingShown) setStateLabel('on');
         state.waitingShown = false;
+        // A new program was just uploaded: start the graphs fresh, so values the
+        // old program printed don't stay on screen.
+        if (chunk.indexOf('--- Monitor paused for upload ---') !== -1) resetPlot();
         appendText(chunk);
         // Split into lines for the plotter.
         var text = partialLine + chunk;
@@ -161,13 +176,22 @@ var CairoSerial = (function() {
     var LABELLED = new RegExp('([A-Za-z_][^:=,;\\t]{0,30}?)\\s*[:=]\\s*(' + NUMBER + ')', 'g');
     var PLAIN = new RegExp('^' + NUMBER + '$');
 
+    // Start-up messages the ESP32 prints by itself after a reset or upload
+    // (for example "rst:0x15 (USB_UART_CHIP_RESET),boot:0x8" or "mode:DIO, clock div:1").
+    // They aren't the learner's values, so the plotter ignores them.
+    var BOOT_LINE = /^(ESP-ROM:|Build:|rst:|boot:|SPIWP:|mode:|load:|entry 0x|ets |configsip:|clk_drv:|Saved PC:|E \(\d+\)|W \(\d+\)|I \(\d+\))/;
+
     /** Reads the numbers in one line. Returns [{ name, value }] (empty if none). */
     function parseLine(line) {
         line = line.trim();
-        if (!line || line.indexOf('---') === 0 || line.indexOf('[monitor]') === 0) return [];
+        if (!line || line.indexOf('---') === 0 || line.indexOf('[monitor]') === 0 || BOOT_LINE.test(line)) return [];
         var out = [], m;
         LABELLED.lastIndex = 0;
-        while ((m = LABELLED.exec(line))) out.push({ name: m[1].trim(), value: parseFloat(m[2]) });
+        while ((m = LABELLED.exec(line))) {
+            // "0x15" is a hex code, not a reading: skip it.
+            if (/^[xX]/.test(line.slice(m.index + m[0].length))) continue;
+            out.push({ name: m[1].trim(), value: parseFloat(m[2]) });
+        }
         if (out.length) return out;
         var parts = line.split(/[\s,;]+/).filter(Boolean);
         if (!parts.length || !parts.every(function(p) { return PLAIN.test(p); })) return [];
@@ -192,6 +216,7 @@ var CairoSerial = (function() {
             var s = series[i];
             row.v[i] = item.value;
             s.last = item.value;
+            s.lastT = row.t;
             if (item.value < s.min) s.min = item.value;
             if (item.value > s.max) s.max = item.value;
             s.sum += item.value; s.count++;
@@ -223,9 +248,14 @@ var CairoSerial = (function() {
 
     function clearAll() {
         pendingText = '';
-        partialLine = '';
         var el = $('content_serial');
         if (el) el.textContent = '';
+        resetPlot();
+    }
+
+    /** Empties the plotter (the text output stays). */
+    function resetPlot() {
+        partialLine = '';
         series = []; seriesIndex = {}; rows = []; startTime = null; hoverX = null;
         buildLegend();
         requestDraw();
@@ -245,8 +275,38 @@ var CairoSerial = (function() {
         setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }
 
-    function save() {
-        if (state.view === 'plot') {
+    /** Save button: asks whether to save a text file or a spreadsheet. */
+    function openSaveMenu() {
+        var menu = $('serialSaveMenu'), button = $('serialSave');
+        if (!menu.hidden) return closeSaveMenu();
+        var text = ($('content_serial') || {}).textContent || '';
+        var txt = menu.querySelector('[data-format=txt]'), csv = menu.querySelector('[data-format=csv]');
+        txt.disabled = !text.trim();
+        csv.disabled = !rows.length;
+        txt.querySelector('span').textContent = txt.disabled ? 'Nothing printed yet' : 'Everything the board printed';
+        csv.querySelector('span').textContent = csv.disabled ? 'No numbers yet (print values like temp:23.5)' : rows.length + ' readings, one column per value';
+        menu.hidden = false;
+        // Open above the button, kept inside the window.
+        var r = button.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+        menu.style.left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8)) + 'px';
+        menu.style.top = Math.max(8, r.top - mh - 6) + 'px';
+        var first = menu.querySelector('button:not(:disabled)');
+        if (first) first.focus();
+        setTimeout(function() { document.addEventListener('mousedown', outsideClick); document.addEventListener('keydown', escapeKey); }, 0);
+    }
+
+    function closeSaveMenu() {
+        $('serialSaveMenu').hidden = true;
+        document.removeEventListener('mousedown', outsideClick);
+        document.removeEventListener('keydown', escapeKey);
+    }
+
+    function outsideClick(e) { if (!$('serialSaveMenu').contains(e.target) && e.target.closest('#serialSave') === null) closeSaveMenu(); }
+    function escapeKey(e) { if (e.key === 'Escape') { closeSaveMenu(); $('serialSave').focus(); } }
+
+    function save(format) {
+        closeSaveMenu();
+        if (format === 'csv') {
             if (!rows.length) return showCairoToast('error', 'Nothing to save yet', 'The plotter has no readings yet.');
             var csvName = function(n) { return /[",\n]/.test(n) ? '"' + n.replace(/"/g, '""') + '"' : n; };
             var lines = ['time_s,' + series.map(function(s) { return csvName(s.name); }).join(',')];
@@ -279,7 +339,6 @@ var CairoSerial = (function() {
         var plot = $('serialPlot');
         if (!plot) return;
         plot.hidden = view !== 'plot';
-        $('serialSave').title = view === 'plot' ? 'Save the readings (CSV)' : 'Save the output (text)';
         if (view === 'plot') { Code.ensureOutputVisible && Code.ensureOutputVisible(); place(); requestDraw(); }
     }
 
@@ -318,8 +377,16 @@ var CairoSerial = (function() {
     }
 
     function updateLegendValues() {
-        var chips = document.querySelectorAll('#spLegend .sp-chip .v');
-        series.forEach(function(s, i) { if (chips[i]) chips[i].textContent = fmt(s.last); });
+        var chips = document.querySelectorAll('#spLegend .sp-chip');
+        var newest = rows.length ? rows[rows.length - 1].t : 0;
+        series.forEach(function(s, i) {
+            if (!chips[i]) return;
+            chips[i].querySelector('.v').textContent = fmt(s.last);
+            // A value that stopped arriving while others continue is shown faded.
+            var stale = newest - (s.lastT || 0) > 5;
+            chips[i].classList.toggle('stale', stale);
+            chips[i].title = stale ? s.name + ': no new values for a while (click to hide)' : 'Show or hide ' + s.name;
+        });
     }
 
     function requestDraw() {
@@ -573,7 +640,8 @@ var CairoSerial = (function() {
 
         tools.querySelectorAll('[data-view]').forEach(function(b) { b.onclick = function() { setView(b.dataset.view); }; });
         $('serialClear').onclick = clearAll;
-        $('serialSave').onclick = save;
+        $('serialSave').onclick = openSaveMenu;
+        $('serialSaveMenu').querySelectorAll('[data-format]').forEach(function(b) { b.onclick = function() { save(b.dataset.format); }; });
 
         var plot = $('serialPlot');
         plot.querySelectorAll('[data-chart]').forEach(function(b) { b.onclick = function() { setChart(b.dataset.chart); }; });

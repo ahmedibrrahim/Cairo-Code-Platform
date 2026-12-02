@@ -268,13 +268,14 @@
                             <div id="infoBoardPort">
                                 <!-- Serial monitor tools (js/cairo_serial.js) -->
                                 <div id="serialTools" class="serial-tools">
+                                    <span id="serialState" class="serial-state" role="status" title="Serial monitor"><i></i><span>Monitor off</span></span>
                                     <div class="serial-seg" role="group" aria-label="Monitor view">
                                         <button type="button" data-view="text" class="on" title="Show the monitor as text"><i class="fas fa-align-left"></i><span>Text</span></button>
                                         <button type="button" data-view="plot" title="Show numbers as graphs"><i class="fas fa-chart-line"></i><span>Plotter</span></button>
                                     </div>
                                     <select id="serialBaud" title="Serial speed. It must match Serial.begin() in your program." aria-label="Serial speed"></select>
                                     <button type="button" id="serialClear" class="serial-icon" title="Clear the output"><i class="fas fa-eraser"></i></button>
-                                    <button type="button" id="serialSave" class="serial-icon" title="Save the output (text)"><i class="fas fa-download"></i></button>
+                                    <button type="button" id="serialSave" class="serial-icon" title="Save the output" aria-haspopup="menu"><i class="fas fa-download"></i></button>
                                 </div>
                                 <span id="boardSelected_span"> </span>
                                 <span id="portSelected_span"> </span>
@@ -286,6 +287,12 @@
                             </div>
                         </div>
                         <div id="content_serial"></div>
+                        <!-- Save menu for the serial monitor (js/cairo_serial.js) -->
+                        <div id="serialSaveMenu" class="serial-save-menu" role="menu" hidden>
+                            <div class="ssm-title">Save as</div>
+                            <button type="button" role="menuitem" data-format="txt"><i class="fas fa-file-alt"></i><div><b>Text file (.txt)</b><span>Everything the board printed</span></div></button>
+                            <button type="button" role="menuitem" data-format="csv"><i class="fas fa-table"></i><div><b>Spreadsheet (.csv)</b><span>The plotter's numbers, one column per value</span></div></button>
+                        </div>
                         <!-- Serial plotter, shown over the output panel (js/cairo_serial.js) -->
                         <div id="serialPlot" class="serial-plot" hidden>
                             <div class="sp-head">
