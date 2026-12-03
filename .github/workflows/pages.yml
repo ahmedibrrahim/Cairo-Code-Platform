@@ -7,13 +7,14 @@
 #   code  ->  ahmedibrrahim.github.io
 # Then tick "Enforce HTTPS".
 #
-# Run it: Actions > "Publish to GitHub Pages" > Run workflow.
-# (To publish on every change to main, add "push: branches: [main]" under "on:".)
+# It runs by itself whenever main changes (and from Actions > "Publish to GitHub Pages" > Run workflow).
 
 name: Publish to GitHub Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]      # publishes every change merged into main
 
 permissions:
   contents: read
