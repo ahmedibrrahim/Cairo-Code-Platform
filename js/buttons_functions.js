@@ -236,7 +236,18 @@ Code.autoDetect = (function() {
         });
     }
 
+    var lastList = null, quietTimer = null;
+
     function handle(ports) {
+        lastList = ports;
+        // Uploads restart the board, so its port disappears and comes back. Meanwhile
+        // only the list is updated; once things settle, the latest list is checked.
+        if ((Code.jobRunning && Code.jobMode === 'upload') || Date.now() < quietUntil) {
+            Code.fillPortMenu(ports, document.getElementById("serialMenu").value);
+            clearTimeout(quietTimer);
+            quietTimer = setTimeout(function() { if (lastList) handle(lastList); }, Math.max(1000, quietUntil - Date.now() + 200));
+            return;
+        }
         var serialMenu = document.getElementById("serialMenu");
         var current = serialMenu.value;
         var first = known === null;
@@ -244,12 +255,9 @@ Code.autoDetect = (function() {
         known = {};
         ports.forEach(function(p) { known[p.address] = true; });
 
-        // Uploads restart the board, so its port disappears and comes back: stay calm then.
-        var quiet = Code.jobRunning || Date.now() < quietUntil;
         var currentValid = current && current !== 'none';
         var windowOpen = Code.portWindowOpen();
         Code.fillPortMenu(ports, current);       // keeps the learner's choice if that port is still there
-        if (quiet) return;
 
         if (currentValid && !known[current] && before[current]) {
             // Unplugged: clear the port, and the board too if it was chosen automatically.
@@ -285,12 +293,23 @@ Code.autoDetect = (function() {
     }
 
     function init() {
-        // Inside the app, or once this browser has talked to the agent before, start right away.
-        // (On a first visit we wait, so the browser doesn't ask for permission before it's needed.)
+        // Whenever anything reaches the agent (Verify, Upload, List COM Port, the
+        // monitor...), board detection starts too. Works the same online and offline.
+        CairoAgent.onFound(function() { start(); });
+
+        // Inside the app, or once this browser has reached the agent before, look
+        // for it right away, and keep looking quietly if it isn't running yet.
+        // (On a very first visit we wait for the learner's first action, so the
+        // browser doesn't ask for permission before it's needed.)
         var seen = false;
         try { seen = localStorage.getItem('cairoAgentSeen') === '1'; } catch (e) { }
         if (!CairoAgent.isApp() && !seen) return;
-        CairoAgent.find().then(function(agent) { if (agent) start(); });
+        var look = function() {
+            if (started) return;
+            if (document.visibilityState === 'visible') CairoAgent.find();
+            setTimeout(look, 15000);
+        };
+        look();
     }
 
     return {
@@ -689,13 +708,14 @@ Code.runJob = function(mode) {
     var boardId = Code.getStringParamFromUrl('board', '');
 
     Code.jobRunning = true;
+    Code.jobMode = mode;
     Code.ensureOutputVisible();
     Code.output.clear();
     Code.progress.start(texts.start + '…');
 
     Code.uploadCode(code, boardId, mode, function(status, response, errorInfo) {
         Code.jobRunning = false;
-        Code.autoDetect.quiet(6000);                // the board's port comes back after an upload
+        if (mode === 'upload') Code.autoDetect.quiet(6000);   // the board's port comes back after an upload
         Code.progress.finish(status == 200);
         if (response) Code.showOutput(response);       // older agents send all the output at the end
 
