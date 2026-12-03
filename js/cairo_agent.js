@@ -21,13 +21,12 @@ var CairoAgent = (function() {
     'use strict';
 
     var PORTS = [47320, 47321, 47322, 47323, 47324, 47325, 47326, 47327, 47328, 47329];
-    var DOWNLOAD_URL = 'https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases/latest';
+    var DOWNLOAD_URL = 'https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases';
     var STORE_KEY = 'cairoAgentPort';
 
     var found = null;        // { url, info }
     var finding = null;      // the search in progress
     var socketPromise = null;
-    var foundListeners = [];  // called every time the agent is found (see onFound)
 
     /** Remembers that this browser has reached the agent (so board detection can start on the next visit). */
     function markSeen() { try { localStorage.setItem('cairoAgentSeen', '1'); } catch (e) { } }
@@ -139,10 +138,7 @@ var CairoAgent = (function() {
                 if (hit) { remember(order[i]); markSeen(); return (found = hit); }
             }
             return null;
-        })().then(function(agent) {
-            if (agent) foundListeners.forEach(function(fn) { try { fn(agent); } catch (e) { console.error(e); } });
-            return agent;
-        }).finally(function() { finding = null; });
+        })().finally(function() { finding = null; });
 
         return finding;
     }
@@ -154,7 +150,7 @@ var CairoAgent = (function() {
             if (!agent) return null;
             return loadScript(agent.url + '/socket.io/socket.io.min.js').then(function() {
                 if (typeof io === 'undefined') return null;
-                return io(agent.url, { reconnectionAttempts: Infinity, reconnectionDelayMax: 10000 });   // keeps trying if the agent restarts
+                return io(agent.url, { reconnectionAttempts: 5 });
             });
         }).then(function(s) {
             if (!s) socketPromise = null;               // try again next time
@@ -182,8 +178,6 @@ var CairoAgent = (function() {
         DOWNLOAD_URL: DOWNLOAD_URL,
         find: find,
         socket: socket,
-        /** fn(agent) runs whenever any feature (Verify, ports, monitor...) reaches the agent. */
-        onFound: function(fn) { foundListeners.push(fn); },
         diagnose: diagnose,
         isApp: isApp,
         isAgentPage: isAgentPage,
