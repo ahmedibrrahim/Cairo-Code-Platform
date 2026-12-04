@@ -78,6 +78,10 @@ A fully redesigned interface: branded theme, labelled toolbar, an illustrated bo
 
 <br>
 
+### Computers only
+
+The playground needs a computer (Windows, macOS or Linux), because programs reach the board through a USB cable and the Cairo Code Agent app. On a phone or tablet, `js/cairo_device.js` sends the visitor to `computer.html`, a short page that explains this and lets them send the link to their computer. To see that page on a computer, open the playground with `?phone=1`. If a computer is ever mistaken for a phone, opening the playground once with `?desktop=1` fixes it for that browser.
+
 ## Supported boards
 
 Pick a board with **List Boards**. Boards are grouped into families, and each one shows an illustration, a short description and a **Details** table (connector, voltages, microcontroller, memory, pins and more).
