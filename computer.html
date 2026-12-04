@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#08282B">
+<title>Cairo Coding Playground · Use a computer</title>
+<link rel="icon" type="image/png" href="./blocklyduino/media/MSS_Small_Logo.png">
+<!--
+  Shown instead of the playground on phones and tablets (see js/cairo_device.js).
+-->
+<style>
+  @font-face { font-family:'Inter Variable'; src:url('./css/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:'Space Grotesk Variable'; src:url('./css/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight:300 700; font-display:swap; }
+  :root { --brand:#00A99D; --brand-700:#007A72; --brand-50:#EBF8F7; --ink:#08282B; --text:#10292B; --muted:#5A7274; --bg:#F3F8F8; --surface:#fff; --border:#DAE6E5; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { font:16px/1.55 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color:var(--text);
+         background:var(--bg); display:flex; align-items:center; justify-content:center;
+         min-height:100vh; min-height:100dvh; padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+  main { width:100%; max-width:440px; background:var(--surface); border:1px solid var(--border); border-radius:20px;
+         padding:28px 22px 24px; box-shadow:0 10px 30px rgba(8,40,43,.08); text-align:center; }
+  .logo { display:block; width:56px; height:56px; margin:0 auto; }
+  .icon { display:block; margin:16px auto 0; width:72px; height:52px; color:var(--brand); }
+  h1 { font-family:'Space Grotesk Variable', 'Inter Variable', sans-serif; font-size:23px; line-height:1.25; margin:10px 0 8px; color:var(--ink); }
+  p.lead { margin:0 0 18px; color:var(--muted); }
+  ol { text-align:left; margin:0 0 20px; padding:0; list-style:none; counter-reset:s; }
+  li { counter-increment:s; position:relative; padding:10px 12px 10px 48px; background:var(--brand-50); border-radius:12px; margin-bottom:8px; font-size:15px; }
+  li::before { content:counter(s); position:absolute; left:12px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%;
+               background:var(--brand); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  li b { color:var(--ink); }
+  button, a.btn { display:block; width:100%; font:inherit; font-weight:600; border-radius:12px; padding:13px 16px; cursor:pointer; text-decoration:none; }
+  button { background:var(--brand); color:#fff; border:0; }
+  button:active { background:var(--brand-700); }
+  .done { margin:10px 0 0; min-height:1.4em; font-size:14px; color:var(--brand-700); }
+  .small { margin:14px 0 0; font-size:13px; color:var(--muted); }
+  .small a { color:var(--brand-700); }
+  #desktop { display:none; margin-top:12px; background:var(--surface); color:var(--brand-700); border:1px solid var(--border); }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="./blocklyduino/media/MSS_Big_Logo.png" alt="Make Some Stuff">
+  <svg class="icon" viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="10" y="6" width="68" height="42" rx="4"/><path d="M4 56h80"/><path d="M34 48l-2 8M54 48l2 8"/>
+    <path d="M34 22l-6 5 6 5M54 22l6 5-6 5M47 19l-6 16"/>
+  </svg>
+  <h1>Please open the playground on a computer</h1>
+  <p class="lead">The Cairo Coding Playground sends your programs to your robot kit through a USB cable, so it needs a computer: Windows, macOS or Linux. Phones and tablets can't do that.</p>
+  <ol>
+    <li>On a computer, open <b>code.makesomestuff.org</b> in Google Chrome or Microsoft Edge.</li>
+    <li>Install the free <b>Cairo Code Agent</b> app (the playground shows you how).</li>
+    <li>Connect your kit with a <b>USB cable</b> and start coding!</li>
+  </ol>
+  <button type="button" id="share">Send this link to my computer</button>
+  <p class="done" id="done" role="status"></p>
+  <a class="btn" id="desktop" href="./?desktop=1">I'm on a computer: open the playground</a>
+  <p class="small">Made by <a href="https://makesomestuff.org">Make Some Stuff</a></p>
+</main>
+<script>
+  (function() {
+    var link = 'https://code.makesomestuff.org/';
+    var btn = document.getElementById('share');
+    var done = document.getElementById('done');
+    if (!navigator.share) btn.textContent = 'Copy the link';
+    btn.addEventListener('click', function() {
+      if (navigator.share) {
+        navigator.share({ title: 'Cairo Coding Playground', text: 'Open this on a computer:', url: link }).catch(function() { /* closed */ });
+        return;
+      }
+      var ok = function() { done.textContent = 'Link copied. Open it on your computer.'; };
+      var show = function() { done.textContent = link; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, show);
+      else show();
+    });
+    // Someone on a real computer who reached this page by mistake gets a way back.
+    var phone = /[?&]phone=1/.test(location.search) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ||
+      (window.matchMedia && !window.matchMedia('(any-pointer: fine)').matches && !window.matchMedia('(any-hover: hover)').matches);
+    if (!phone) document.getElementById('desktop').style.display = 'block';
+  })();
+</script>
+</body>
+</html>
