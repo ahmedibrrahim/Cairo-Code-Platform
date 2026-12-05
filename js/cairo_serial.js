@@ -128,6 +128,7 @@ var CairoSerial = (function() {
             clearAll();
             state.port = port;
             appendText('--- Monitor started on ' + port + ' at ' + state.baud + ' baud ---\n');
+            window.CairoAnalytics && CairoAnalytics.event('serial-monitor');
             socket.emit('start-monitor', { port: port, baud: state.baud });
             setButton(true);
         });
@@ -638,7 +639,12 @@ var CairoSerial = (function() {
         });
         baudSelect.onchange = function() { setBaud(this.value); };
 
-        tools.querySelectorAll('[data-view]').forEach(function(b) { b.onclick = function() { setView(b.dataset.view); }; });
+        tools.querySelectorAll('[data-view]').forEach(function(b) {
+            b.onclick = function() {
+                if (b.dataset.view === 'plot' && state.view !== 'plot') window.CairoAnalytics && CairoAnalytics.event('serial-plotter');
+                setView(b.dataset.view);
+            };
+        });
         $('serialClear').onclick = clearAll;
         $('serialSave').onclick = openSaveMenu;
         $('serialSaveMenu').querySelectorAll('[data-format]').forEach(function(b) { b.onclick = function() { save(b.dataset.format); }; });

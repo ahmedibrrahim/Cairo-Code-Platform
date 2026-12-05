@@ -136,7 +136,7 @@ var CairoAgent = (function() {
             if (last && order.indexOf(last) !== -1) order = [last].concat(order.filter(function(p) { return p !== last; }));
             for (var i = 0; i < order.length; i++) {      // one at a time: closed ports answer instantly
                 var hit = await probe('http://127.0.0.1:' + order[i]);
-                if (hit) { remember(order[i]); markSeen(); return (found = hit); }
+                if (hit) { remember(order[i]); markSeen(); window.CairoAnalytics && CairoAnalytics.once('agent-found'); return (found = hit); }
             }
             return null;
         })().then(function(agent) {

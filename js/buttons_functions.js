@@ -285,6 +285,7 @@ Code.autoDetect = (function() {
         Code.setPort();
         if (pick.detected) {
             var switched = Code.suggestBoard(pick, { auto: true, quiet: true });
+            window.CairoAnalytics && CairoAnalytics.event('board-connected', pick.detected.ids && pick.detected.ids[0]);
             autoBoard = { port: pick.address, board: Code.getStringParamFromUrl('board', '') };
             Code.notify('ok', pick.detected.name + ' connected', (switched ? 'Board and port selected: ' : 'Port selected: ') + pick.address);
         } else {
@@ -721,10 +722,13 @@ Code.runJob = function(mode) {
 
         if (status == 200) {
             showCairoToast('success', texts.okTitle, texts.okText);
+            window.CairoAnalytics && CairoAnalytics.event(mode + '-ok', boardId);
         } else if (status === 0) {
             Code.showAgentMissing();
+            window.CairoAnalytics && CairoAnalytics.event('agent-missing');
         } else {
             showCairoToast('error', texts.failTitle, errorInfo || texts.failText);
+            window.CairoAnalytics && CairoAnalytics.event(mode + '-fail', boardId);
         }
     }, function(event) {
         if (event.t === 'progress') Code.progress.update(event.percent, event.label);
@@ -1114,6 +1118,7 @@ var HelpModalDisplay_ = false;
 
 function toggleDisplayHelpModal() {
     if (!HelpModalDisplay_) {
+        window.CairoAnalytics && CairoAnalytics.event('help-open');
         document.getElementById('helpModal').style.display = 'block';
         document.getElementById('helpModal').classList.add('show');
         document.getElementById('helpModal').style.left = (top.innerWidth - document.getElementById('helpModal').offsetWidth) / 2 + "px";
