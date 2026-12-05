@@ -1,0 +1,7 @@
+# Dependabot checks for newer versions of the GitHub Actions this project uses.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
