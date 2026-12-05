@@ -78,6 +78,12 @@ A fully redesigned interface: branded theme, labelled toolbar, an illustrated bo
 
 <br>
 
+### Visitor statistics
+
+`js/cairo_analytics.js` counts visits on **code.makesomestuff.org only** (never in the Cairo Code Agent app, Live Server or local copies) with **GoatCounter**, which uses no cookies. Dashboard: https://cairocode.goatcounter.com
+
+Besides visits (countries, browsers, screen sizes, referring sites) it records these events: `verify-ok/<board>`, `verify-fail/<board>`, `upload-ok/<board>`, `upload-fail/<board>`, `agent-found`, `agent-missing`, `board-connected/<board>`, `serial-monitor`, `serial-plotter`, `help-open`, `download-agent`, and `load-time/<range>` (how long the playground took to open). Programs, file names and port names are never sent. The GoatCounter address is at the top of the file.
+
 ### Start-up reminder
 
 When the online playground opens and Cairo Code Agent isn't running, a small card (`js/cairo_welcome.js`) reminds the learner to start it, with links to the steps in Help and to the download. It closes by itself when the agent starts, can be turned off with "Don't show this again", and never shows inside the Cairo Code Agent app.
