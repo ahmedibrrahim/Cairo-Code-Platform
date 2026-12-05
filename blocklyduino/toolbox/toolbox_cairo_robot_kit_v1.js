@@ -86,12 +86,19 @@ var toolbox_cairo_robot_kit_v1 = {
             },
             {
                 "kind": "category",
-                "name": "Serial Monitor",
+                "name": "Serial Communication",
                 "level": "2",
                 "colour": "#5A6C7D",
                 "contents": [
-                    { "kind": "block", "type": "cairo_serial_print" },
-                    { "kind": "block", "type": "cairo_serial_println" }
+                    // The same blocks as the Arduino and ESP32 boards (blocks/mss/mss_blocks.js).
+                    // Programs saved with the old "Serial Monitor" print blocks still open and work.
+                    { "kind": "block", "type": "mss_serial_begin" },
+                    { "kind": "block", "blockxml": "<block type='mss_serial_print'><value name='VALUE'><shadow type='text'><field name='TEXT'>Hello</field></shadow></value></block>" },
+                    { "kind": "block", "blockxml": "<block type='mss_serial_println'><value name='VALUE'><shadow type='text'><field name='TEXT'>Hello</field></shadow></value></block>" },
+                    { "kind": "block", "type": "mss_serial_available" },
+                    { "kind": "block", "type": "mss_serial_read_line" },
+                    { "kind": "block", "type": "mss_serial_read_number" },
+                    { "kind": "block", "type": "mss_serial_read_char" }
                 ]
             }
         ]

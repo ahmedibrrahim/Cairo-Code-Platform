@@ -23,6 +23,23 @@ var CAIRO_HELP_HTML =
     '<p class="ch-note">This is a <b>beta</b> version: it works, and we are still improving it, so you may find small problems. ' +
     'Please tell us with <b>Report a problem</b> below.</p>' +
 
+    // ---------- Connect to your board (Cairo Code Agent) ----------
+    // The online playground needs the agent app; inside the app it's already there.
+    (location.protocol === 'cairo-app:'
+        ? '<h3 id="ch-agent">Connect to your board</h3>' +
+          '<p class="ch-note">You are using the playground inside <b>Cairo Code Agent</b>, so it is already connected. Just plug in your kit or board with a USB cable.</p>'
+        : '<h3 id="ch-agent">Connect to your board: start Cairo Code Agent</h3>' +
+          '<p class="ch-lead">Browsers can\'t talk to USB boards by themselves. The free <b>Cairo Code Agent</b> app does it for the playground. ' +
+          'You can build with blocks without it, but you need it to <b>Verify</b>, <b>Upload</b> and use the <b>Serial Monitor</b>.</p>' +
+          '<ol class="ch-steps">' +
+          '  <li><b>Download</b> <a href="https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases" target="_blank" rel="noopener">Cairo Code Agent</a> for Windows, macOS or Linux, and install it.</li>' +
+          '  <li><b>Open it.</b> The first time, it sets up the board tools (a few minutes, needs the internet).</li>' +
+          '  <li><b>Leave it running.</b> It waits in the menu bar (Mac) or the system tray (Windows), no window needed.</li>' +
+          '  <li>Use <b>Google Chrome</b> or <b>Microsoft Edge</b>. If the browser asks to let this site connect to apps or devices on your computer, choose <b>Allow</b>.</li>' +
+          '  <li><b>Plug in</b> your kit with a USB cable. The playground finds it and picks the board and port.</li>' +
+          '</ol>' +
+          '<p class="ch-note">Not connecting? Make sure the app is open, then reload this page. Safari can\'t connect to apps on your computer. In Brave, set <b>Localhost access</b> to <b>Allow</b> in the site settings.</p>') +
+
     // ---------- Get started ----------
     '<h3>Get started</h3>' +
     '<ol class="ch-steps">' +
@@ -32,12 +49,12 @@ var CAIRO_HELP_HTML =
     '  <li><b>Verify Code</b> to check that your program compiles.</li>' +
     '  <li><b>Upload</b> to send it to your board, then open the <b>Serial Monitor</b> to see its messages.</li>' +
     '</ol>' +
-    '<p class="ch-note">Verify, Upload and the Serial Monitor need the free <a href="https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases" target="_blank" rel="noopener">Cairo Code Agent</a> app running on your computer. Watch each step in the progress bar and the output panel under the code.</p>' +
+    '<p class="ch-note">Watch each step in the progress bar and the output panel under the code.</p>' +
 
     // ---------- What's new ----------
     '<h3>What Make Some Stuff added</h3>' +
     '<div class="ch-grid">' +
-    '  <div class="ch-card"><b>Cairo Robot Kit blocks</b><span>Motors, servo, LEDs, ultrasonic and light sensors, touch display and serial printing.</span></div>' +
+    '  <div class="ch-card"><b>Cairo Robot Kit blocks</b><span>Motors, servo, LEDs, ultrasonic and light sensors, touch display and serial communication.</span></div>' +
     '  <div class="ch-card"><b>One-click Verify &amp; Upload</b><span>Compile and flash your program straight from the browser, powered by the Arduino CLI.</span></div>' +
     '  <div class="ch-card"><b>Board families</b><span>Cairo Kits, ESP32 (ESP32-S3, ESP32) and Arduino (Uno, Nano), each with full details.</span></div>' +
     '  <div class="ch-card"><b>Serial monitor &amp; plotter</b><span>See what your robot prints, or turn its numbers into live line, bar, gauge and X-Y graphs. Choose the speed, clear and save.</span></div>' +
