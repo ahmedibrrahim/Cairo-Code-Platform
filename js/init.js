@@ -251,7 +251,9 @@ Code.init = function() {
             {
                 // prevent negative-sized elements
                 delta.x = Math.min(Math.max(delta.x, -mouse_down_info.firstWidth), mouse_down_info.secondWidth);
-                element.style.left = mouse_down_info.offsetLeft + delta.x + "px";
+                // The separator is a normal item between the two panels, so changing their
+                // widths moves it. It is never moved with "left": that slid the handle out of
+                // view whenever the separator was positioned (see #separator in cairo-theme.css).
                 first.style.width = (mouse_down_info.firstWidth + delta.x) + "px";
                 second.style.width = (mouse_down_info.secondWidth - delta.x) + "px";
                 //hide button if div si too thin
@@ -264,7 +266,6 @@ Code.init = function() {
             {
                 // prevent negative-sized elements
                 delta.y = Math.min(Math.max(delta.y, -mouse_down_info.firstHeight), mouse_down_info.secondHeight);
-                element.style.top = mouse_down_info.offsetTop + delta.y + "px";
                 first.style.height = (mouse_down_info.firstHeight + delta.y) + "px";
                 second.style.height = (mouse_down_info.secondHeight - delta.y) + "px";
             }
