@@ -107,7 +107,11 @@ var CairoWelcome = (function () {
         CairoAgent.find().then(function (agent) { if (!agent) open(); });
     }
 
-    window.addEventListener('load', function () { setTimeout(start, 500); });
+    // Wait for the loading screen to fade out first (see index.html).
+    window.addEventListener('load', function () {
+        var after = (window.CairoLoader && CairoLoader.done) || Promise.resolve();
+        after.then(function () { setTimeout(start, 400); });
+    });
 
     return { open: open, close: close };
 })();

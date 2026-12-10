@@ -21,9 +21,121 @@
     <link rel="stylesheet" href="./blocklyduino/css/override_css.css" />
     <link rel="preload" href="./css/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./css/cairo-theme.css" />
+    <!-- Loading screen: shown until the editor is ready (markup and script at the top of the page body). -->
+    <link rel="preload" href="./css/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style id="cairo-loader-style">
+        @font-face { font-family: 'Space Grotesk Variable'; src: url('./css/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+        @font-face { font-family: 'Inter Variable'; src: url('./css/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+        html.cairo-loading, html.cairo-loading body { overflow: hidden; }
+        #cairo-loader {
+            position: fixed; inset: 0; z-index: 100000;
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+            color: #fff; font-family: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(640px 260px at 50% 38%, rgba(0, 169, 157, .30), transparent 70%),
+                url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'><g fill='none' stroke='%2300A99D' stroke-opacity='.14' stroke-width='1'><path d='M11 11H33V33H11Z'/><path d='M22 3L41 22L22 41L3 22Z'/></g></svg>") 0 0 / 44px 44px,
+                linear-gradient(120deg, #08282B 0%, #0C3A3E 100%);
+            transition: opacity .45s ease, visibility .45s ease;
+        }
+        #cairo-loader.is-done { opacity: 0; visibility: hidden; }
+        #cairo-loader .cl-card { width: min(420px, 100%); text-align: center; }
+        #cairo-loader .cl-logo { width: 76px; height: 76px; border-radius: 50%; display: block; margin: 0 auto 18px;
+            box-shadow: 0 0 0 8px rgba(0, 169, 157, .12), 0 12px 32px rgba(0, 0, 0, .35); animation: cl-float 3s ease-in-out infinite; }
+        #cairo-loader .cl-title { font: 700 24px/1.25 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif; letter-spacing: -.01em; margin: 0; }
+        #cairo-loader .cl-beta { display: inline-block; vertical-align: 3px; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px;
+            border: 1px solid rgba(159, 227, 220, .35); background: rgba(159, 227, 220, .12); color: #9FE3DC; font: 700 10.5px/1.4 'Inter Variable', system-ui, sans-serif; letter-spacing: .04em; }
+        #cairo-loader .cl-sub { margin: 6px 0 26px; color: rgba(255, 255, 255, .7); font-size: 14px; }
+        #cairo-loader .cl-track { position: relative; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .10); overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
+        #cairo-loader .cl-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 4%; border-radius: inherit;
+            background: linear-gradient(90deg, #00A99D, #4FE0D3); box-shadow: 0 0 14px rgba(79, 224, 211, .55); transition: width .35s ease; overflow: hidden; }
+        #cairo-loader .cl-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+            transform: translateX(-100%); animation: cl-shine 1.4s ease-in-out infinite; }
+        #cairo-loader .cl-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13px; color: rgba(255, 255, 255, .72); }
+        #cairo-loader .cl-pct { font: 700 13px 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif; color: #9FE3DC; font-variant-numeric: tabular-nums; }
+        @keyframes cl-shine { to { transform: translateX(100%); } }
+        @keyframes cl-float { 50% { transform: translateY(-5px); } }
+        @media (prefers-reduced-motion: reduce) {
+            #cairo-loader .cl-logo, #cairo-loader .cl-fill::after { animation: none; }
+            #cairo-loader, #cairo-loader .cl-fill { transition: none; }
+        }
+    </style>
 </head>
 
 <body>
+    <!-- Loading screen: covers the page while the editor's files download, then fades out
+         when the blocks workspace is ready. Styles are in the cairo-loader-style tag in the head. -->
+    <div id="cairo-loader" role="progressbar" aria-label="Loading the Cairo Coding Playground" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="cl-card">
+            <img class="cl-logo" src="./blocklyduino/media/MSS_Small_Logo.png" alt="">
+            <p class="cl-title">Cairo Coding Playground<span class="cl-beta">BETA</span></p>
+            <p class="cl-sub">by Make Some Stuff</p>
+            <div class="cl-track"><div class="cl-fill" id="cl-fill"></div></div>
+            <div class="cl-row"><span id="cl-step">Loading the blocks…</span><span class="cl-pct" id="cl-pct">0%</span></div>
+        </div>
+    </div>
+    <script>
+    /* Cairo loading screen. Progress = page files loaded so far (scripts, styles, images),
+       held below 95% until the blocks workspace exists, then 100% and a soft fade.
+       CairoLoader.done is a Promise other scripts can wait for (e.g. the start-up reminder). */
+    (function () {
+        var root = document.getElementById('cairo-loader');
+        var resolveDone;
+        window.CairoLoader = { done: new Promise(function (r) { resolveDone = r; }) };
+        if (!root) { resolveDone(); return; }
+        document.documentElement.classList.add('cairo-loading');
+        var fill = document.getElementById('cl-fill'), pct = document.getElementById('cl-pct'), step = document.getElementById('cl-step');
+        var loaded = 0, shown = 4, finished = false, pageLoaded = false;
+        var STEPS = [[0, 'Loading the blocks…'], [35, 'Preparing the robot parts…'], [70, 'Setting up your workspace…'], [92, 'Almost ready…']];
+
+        function total() { return Math.max(90, document.scripts.length + document.styleSheets.length + 4); }
+        function target() {
+            var t = 4 + 86 * Math.min(1, loaded / total());
+            if (pageLoaded) t = Math.max(t, 92);
+            return Math.min(t, 95);
+        }
+        function paint() {
+            if (finished) shown = 100;
+            else shown = Math.min(95, Math.max(shown + 0.15, shown + (target() - shown) * 0.25));   // smooth, always moving a little
+            var p = Math.round(shown);
+            fill.style.width = p + '%';
+            pct.textContent = p + '%';
+            root.setAttribute('aria-valuenow', p);
+            for (var i = STEPS.length - 1; i >= 0; i--) { if (p >= STEPS[i][0]) { step.textContent = STEPS[i][1]; break; } }
+        }
+        var timer = setInterval(paint, 120);
+
+        // Count every file the page finishes loading.
+        document.addEventListener('load', function (e) {
+            var t = e.target && e.target.tagName;
+            if (t === 'SCRIPT' || t === 'LINK' || t === 'IMG') loaded++;
+        }, true);
+
+        function finish() {
+            if (finished) return;
+            finished = true;
+            clearInterval(timer);
+            paint();
+            setTimeout(function () {
+                root.classList.add('is-done');
+                document.documentElement.classList.remove('cairo-loading');
+                resolveDone();
+                setTimeout(function () { if (root.parentNode) root.parentNode.removeChild(root); }, 600);
+            }, 300);
+        }
+
+        window.addEventListener('load', function () {
+            pageLoaded = true;
+            // The editor builds itself right after the page loads: wait for its workspace.
+            var started = Date.now();
+            (function check() {
+                var ready = window.Code && Code.workspace && document.querySelector('.blocklyToolboxDiv, .blocklyFlyout');
+                if (ready || Date.now() - started > 8000) setTimeout(finish, 150);
+                else setTimeout(check, 100);
+            })();
+        });
+    })();
+    </script>
     <div class="table_wrapper">
         <table id="globalTable">
             <tr id="optionsTop">

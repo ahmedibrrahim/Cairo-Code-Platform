@@ -39,6 +39,22 @@ var toolbox_cairo_robot_kit_v1 = {
             },
             {
                 "kind": "category",
+                "name": "Buzzer",
+                "level": "2",
+                "colour": "#D99A06",
+                "contents": [
+                    // The built-in buzzer on GPIO 9 (see blocks/CairoRobotKitV1/cairoRobotBlocks.js)
+                    { "kind": "block", "blockxml": "<block type='cairo_buzzer_beep'><value name='TIMES'><shadow type='math_number'><field name='NUM'>2</field></shadow></value></block>" },
+                    { "kind": "block", "type": "cairo_buzzer_melody" },
+                    { "kind": "block", "type": "cairo_buzzer_note" },
+                    { "kind": "block", "type": "cairo_buzzer_rest" },
+                    { "kind": "block", "blockxml": "<block type='cairo_buzzer_tone'><value name='FREQ'><shadow type='math_number'><field name='NUM'>1000</field></shadow></value><value name='DURATION'><shadow type='math_number'><field name='NUM'>500</field></shadow></value></block>" },
+                    { "kind": "block", "blockxml": "<block type='cairo_buzzer_start'><value name='FREQ'><shadow type='math_number'><field name='NUM'>440</field></shadow></value></block>" },
+                    { "kind": "block", "type": "cairo_buzzer_stop" }
+                ]
+            },
+            {
+                "kind": "category",
                 "name": "Ultrasonic Sensor",
                 "level": "2",
                 "colour": "#3D7BE0",
