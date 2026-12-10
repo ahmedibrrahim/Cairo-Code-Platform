@@ -4,9 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="google" value="notranslate">
-    <!-- Security: the page may load only its own files, and connect only to itself and to
-         Cairo Code Agent on this computer (ports 47320-47329). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' http://127.0.0.1:* https://gc.zgo.at; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.goatcounter.com; img-src 'self' data: blob: https://*.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <!-- Security: the page may load only its own files, and connect only to itself, to
+         Cairo Code Agent on this computer (ports 47320-47329), to GoatCounter (statistics)
+         and to GitHub's API (to find the newest Cairo Code Agent download). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' http://127.0.0.1:* https://gc.zgo.at; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.goatcounter.com https://api.github.com; img-src 'self' data: blob: https://*.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
     <title>Cairo Coding Playground · Make Some Stuff</title>
     <!-- Phones and tablets can't upload to a board: send them to a short explanation page first. -->
     <script src="./js/cairo_device.js"></script>
@@ -800,6 +801,7 @@
 <script src="./js/toolbox.js"></script>
 <script src="./js/cairo_dialog.js"></script>
 <script src="./js/cairo_help.js"></script>
+<script src="./js/cairo_download.js"></script>
 <script src="./js/cairo_welcome.js"></script>
 <!-- blocklyduino libraries of external functions -->
 <script src="./js/ace/ace.js" charset="utf-8"></script>

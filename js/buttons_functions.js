@@ -404,7 +404,9 @@ Code.showAgentMissing = function() {
     CairoAgent.diagnose().then(function(d) {
         var text = d.message + (d.steps.length ? '\n\n' + d.steps.map(function(step, i) { return (i + 1) + '. ' + step; }).join('\n') : '');
         showCairoToast('error', d.title, text, 0,
-            d.download ? { label: 'Download Cairo Code Agent', url: CairoAgent.DOWNLOAD_URL } : null);
+            d.download ? (window.CairoWelcome && CairoWelcome.openDownload
+                ? { label: 'Download Cairo Code Agent', onClick: function() { CairoWelcome.openDownload(); } }
+                : { label: 'Download Cairo Code Agent', url: CairoAgent.DOWNLOAD_URL }) : null);
     });
 };
 

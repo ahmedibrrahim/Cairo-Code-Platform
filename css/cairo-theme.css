@@ -3196,3 +3196,109 @@ select:not([size]):not([multiple]):focus-visible {
     content: none;
 }
 
+
+
+/* Download Cairo Code Agent (inside the "Start Cairo Code Agent" card, js/cairo_welcome.js) */
+#cairo-welcome .cairo-dialog-card {
+    width: min(470px, 100%);
+}
+
+.cw-dl {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid var(--c-brand-100);
+    border-radius: var(--r-md);
+    background: var(--c-brand-50);
+}
+
+.cw-dl-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--c-brand-700);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: background .15s ease, transform .1s ease;
+}
+
+.cw-dl-btn:hover {
+    background: #00665F;
+    color: #fff;
+}
+
+.cw-dl-btn:active {
+    transform: translateY(1px);
+}
+
+.cw-dl-btn:focus-visible {
+    outline: 2px solid var(--c-brand);
+    outline-offset: 2px;
+}
+
+.cw-dl-btn b {
+    font-weight: 700;
+}
+
+.cw-dl-meta {
+    margin-top: 8px;
+    text-align: center;
+    color: var(--c-muted);
+    font-size: 12.5px;
+}
+
+.cw-dl-pick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-top: 10px;
+    color: var(--c-muted);
+    font-size: 13px;
+}
+
+.cw-dl-pick select {
+    max-width: 100%;
+    height: 32px;
+    padding: 0 28px 0 10px;
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-sm);
+    background-color: var(--c-surface);
+    color: var(--c-text);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.cw-dl-pick select:focus-visible {
+    outline: none;
+    border-color: var(--c-brand);
+    box-shadow: 0 0 0 3px var(--c-brand-100);
+}
+
+.cw-dl-hint {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cw-dl-hint i {
+    color: var(--c-brand-700);
+    margin-inline-end: 4px;
+}
+
+#cairo-welcome.is-connected .cw-dl {
+    display: none;
+}

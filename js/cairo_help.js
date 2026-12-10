@@ -32,7 +32,7 @@ var CAIRO_HELP_HTML =
           '<p class="ch-lead">Browsers can\'t talk to USB boards by themselves. The free <b>Cairo Code Agent</b> app does it for the playground. ' +
           'You can build with blocks without it, but you need it to <b>Verify</b>, <b>Upload</b> and use the <b>Serial Monitor</b>.</p>' +
           '<ol class="ch-steps">' +
-          '  <li><b>Download</b> <a href="https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases" target="_blank" rel="noopener">Cairo Code Agent</a> for Windows, macOS or Linux, and install it.</li>' +
+          '  <li><b>Download</b> <a href="https://github.com/ahmedibrrahim/Cairo-Code-Agent/releases" target="_blank" rel="noopener" id="ch-download">Cairo Code Agent</a> for Windows, macOS or Linux, and install it.</li>' +
           '  <li><b>Open it.</b> The first time, it sets up the board tools (a few minutes, needs the internet).</li>' +
           '  <li><b>Leave it running.</b> It waits in the menu bar (Mac) or the system tray (Windows), no window needed.</li>' +
           '  <li>Use <b>Google Chrome</b> or <b>Microsoft Edge</b>. If the browser asks to let this site connect to apps or devices on your computer, choose <b>Allow</b>.</li>' +
