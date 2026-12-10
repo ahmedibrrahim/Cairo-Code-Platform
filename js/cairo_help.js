@@ -54,7 +54,7 @@ var CAIRO_HELP_HTML =
     // ---------- What's new ----------
     '<h3>What Make Some Stuff added</h3>' +
     '<div class="ch-grid">' +
-    '  <div class="ch-card"><b>Cairo Robot Kit blocks</b><span>Motors, servo, LEDs, ultrasonic and light sensors, touch display and serial communication.</span></div>' +
+    '  <div class="ch-card"><b>Cairo Robot Kit blocks</b><span>Motors, servo, LEDs, ultrasonic and light sensors, touch display, buzzer and serial communication.</span></div>' +
     '  <div class="ch-card"><b>One-click Verify &amp; Upload</b><span>Compile and flash your program straight from the browser, powered by the Arduino CLI.</span></div>' +
     '  <div class="ch-card"><b>Board families</b><span>Cairo Kits, ESP32 (ESP32-S3, ESP32) and Arduino (Uno, Nano), each with full details.</span></div>' +
     '  <div class="ch-card"><b>Serial monitor &amp; plotter</b><span>See what your robot prints, or turn its numbers into live line, bar, gauge and X-Y graphs. Choose the speed, clear and save.</span></div>' +

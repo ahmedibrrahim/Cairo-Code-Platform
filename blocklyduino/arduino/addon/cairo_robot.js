@@ -277,3 +277,110 @@ Blockly.Arduino['cairo_serial_println'] = function(block) {
     // Generates: Serial.println(data);
     return 'Serial.println(' + serial_println_content + ');\n';
 };
+
+// ------------------------------------------------ Buzzer ------------------------------------------------
+// The Cairo Robot board has a built-in buzzer on GPIO 9 (fixed by the PCB).
+// tone() / noTone() come with the ESP32 core; they use LEDC channel 0, which the
+// motors (analogWrite) and servos (ESP32Servo uses MCPWM on the ESP32-S3) leave free.
+function cairoBuzzerSetup() {
+    Blockly.Arduino.definitions_['cairo_buzzer'] =
+        '// Cairo Robot Kit: built-in buzzer (GPIO 9 on the robot board)\n' +
+        '#define CAIRO_BUZZER_PIN 9\n' +
+        '\n' +
+        '// Plays a sound for some milliseconds and waits until it ends (frequency 0 = silence).\n' +
+        'void cairoBuzzerPlay(long frequency, long ms) {\n' +
+        '  if (ms < 0) ms = 0;\n' +
+        '  if (frequency <= 0) { noTone(CAIRO_BUZZER_PIN); delay(ms); return; }\n' +
+        '  tone(CAIRO_BUZZER_PIN, frequency);\n' +
+        '  delay(ms * 9 / 10);\n' +
+        '  noTone(CAIRO_BUZZER_PIN);\n' +
+        '  delay(ms - ms * 9 / 10);   // a tiny gap so notes in a row sound separate\n' +
+        '}\n' +
+        '\n' +
+        '// Starts a sound that keeps playing until cairoBuzzerStop().\n' +
+        'void cairoBuzzerStart(long frequency) {\n' +
+        '  if (frequency <= 0) { noTone(CAIRO_BUZZER_PIN); return; }\n' +
+        '  tone(CAIRO_BUZZER_PIN, frequency);\n' +
+        '}\n' +
+        '\n' +
+        'void cairoBuzzerStop() {\n' +
+        '  noTone(CAIRO_BUZZER_PIN);\n' +
+        '}';
+    Blockly.Arduino.setups_['cairo_buzzer'] = 'pinMode(CAIRO_BUZZER_PIN, OUTPUT);\n  digitalWrite(CAIRO_BUZZER_PIN, LOW);';
+}
+
+/** Frequency in Hz of a note (0-11) in an octave, rounded. A4 = 440 Hz. */
+function cairoNoteFrequency(note, octave) {
+    var midi = (Number(octave) + 1) * 12 + Number(note);
+    return Math.round(440 * Math.pow(2, (midi - 69) / 12));
+}
+
+Blockly.Arduino['cairo_buzzer_tone'] = function(block) {
+    cairoBuzzerSetup();
+    var freq = Blockly.Arduino.valueToCode(block, 'FREQ', Blockly.Arduino.ORDER_ATOMIC) || '1000';
+    var ms = Blockly.Arduino.valueToCode(block, 'DURATION', Blockly.Arduino.ORDER_ATOMIC) || '500';
+    return 'cairoBuzzerPlay(' + freq + ', ' + ms + ');\n';
+};
+
+Blockly.Arduino['cairo_buzzer_note'] = function(block) {
+    cairoBuzzerSetup();
+    var hz = cairoNoteFrequency(block.getFieldValue('NOTE'), block.getFieldValue('OCTAVE'));
+    var ms = block.getFieldValue('LENGTH');
+    var name = block.getField('NOTE').getText() + block.getFieldValue('OCTAVE');
+    return 'cairoBuzzerPlay(' + hz + ', ' + ms + ');   // ' + name + '\n';
+};
+
+Blockly.Arduino['cairo_buzzer_rest'] = function(block) {
+    cairoBuzzerSetup();
+    return 'cairoBuzzerPlay(0, ' + block.getFieldValue('LENGTH') + ');   // rest\n';
+};
+
+Blockly.Arduino['cairo_buzzer_start'] = function(block) {
+    cairoBuzzerSetup();
+    var freq = Blockly.Arduino.valueToCode(block, 'FREQ', Blockly.Arduino.ORDER_ATOMIC) || '1000';
+    return 'cairoBuzzerStart(' + freq + ');\n';
+};
+
+Blockly.Arduino['cairo_buzzer_stop'] = function(block) {
+    cairoBuzzerSetup();
+    return 'cairoBuzzerStop();\n';
+};
+
+Blockly.Arduino['cairo_buzzer_beep'] = function(block) {
+    cairoBuzzerSetup();
+    var times = Blockly.Arduino.valueToCode(block, 'TIMES', Blockly.Arduino.ORDER_ATOMIC) || '1';
+    var i = Blockly.Arduino.variableDB_ ? Blockly.Arduino.variableDB_.getDistinctName('beep', Blockly.VARIABLE_CATEGORY_NAME || 'VARIABLE') : 'beep';
+    return 'for (int ' + i + ' = 0; ' + i + ' < ' + times + '; ' + i + '++) {\n' +
+        '  cairoBuzzerPlay(2000, 120);\n' +
+        '  delay(80);\n' +
+        '}\n';
+};
+
+// Ready-made sounds: lists of {frequency, milliseconds}; 0 = rest.
+var CAIRO_MELODIES = {
+    STARTUP:  { name: 'Robot start', notes: [[523, 120], [659, 120], [784, 120], [1047, 260]] },
+    SUCCESS:  { name: 'Success', notes: [[784, 120], [988, 120], [1319, 320]] },
+    ERROR:    { name: 'Oops', notes: [[392, 220], [262, 420]] },
+    SIREN:    { name: 'Siren', notes: [[880, 250], [660, 250], [880, 250], [660, 250], [880, 250], [660, 250]] },
+    TWINKLE:  { name: 'Twinkle Twinkle', notes: [[523, 400], [523, 400], [784, 400], [784, 400], [880, 400], [880, 400], [784, 800],
+                                                  [698, 400], [698, 400], [659, 400], [659, 400], [587, 400], [587, 400], [523, 800]] },
+    BIRTHDAY: { name: 'Happy Birthday', notes: [[523, 300], [523, 100], [587, 400], [523, 400], [698, 400], [659, 800],
+                                                 [523, 300], [523, 100], [587, 400], [523, 400], [784, 400], [698, 800],
+                                                 [523, 300], [523, 100], [1047, 400], [880, 400], [698, 400], [659, 400], [587, 800],
+                                                 [932, 300], [932, 100], [880, 400], [698, 400], [784, 400], [698, 800]] }
+};
+
+Blockly.Arduino['cairo_buzzer_melody'] = function(block) {
+    cairoBuzzerSetup();
+    var id = block.getFieldValue('MELODY');
+    var m = CAIRO_MELODIES[id] || CAIRO_MELODIES.STARTUP;
+    var arr = 'cairoMelody_' + id;
+    Blockly.Arduino.definitions_['cairo_melody_' + id] =
+        '// "' + m.name + '": {frequency in Hz, length in ms}\n' +
+        'const int ' + arr + '[][2] = {' + m.notes.map(function(n) { return '{' + n[0] + ', ' + n[1] + '}'; }).join(', ') + '};';
+    Blockly.Arduino.definitions_['cairo_melody_fn'] =
+        'void cairoBuzzerMelody(const int notes[][2], int count) {\n' +
+        '  for (int i = 0; i < count; i++) cairoBuzzerPlay(notes[i][0], notes[i][1]);\n' +
+        '}';
+    return 'cairoBuzzerMelody(' + arr + ', sizeof(' + arr + ') / sizeof(' + arr + '[0]));   // ' + m.name + '\n';
+};

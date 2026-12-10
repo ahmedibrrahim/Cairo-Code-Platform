@@ -84,6 +84,10 @@ A fully redesigned interface: branded theme, labelled toolbar, an illustrated bo
 
 Besides visits (countries, browsers, screen sizes, referring sites) it records these events: `verify-ok/<board>`, `verify-fail/<board>`, `upload-ok/<board>`, `upload-fail/<board>`, `agent-found`, `agent-missing`, `board-connected/<board>`, `serial-monitor`, `serial-plotter`, `help-open`, `download-agent`, and `load-time/<range>` (how long the playground took to open). Programs, file names and port names are never sent. The GoatCounter address is at the top of the file.
 
+### Loading screen
+
+While the editor's files download (it can take several seconds on a first visit), a loading screen in the Cairo style shows a progress bar based on the files loaded so far. It fades out as soon as the blocks workspace is ready. Everything is inside `index.html` (a style tag in the head and a small script at the top of the body), so it appears before any other file arrives.
+
 ### Start-up reminder
 
 When the online playground opens and Cairo Code Agent isn't running, a small card (`js/cairo_welcome.js`) reminds the learner to start it, with links to the steps in Help and to the download. It closes by itself when the agent starts, can be turned off with "Don't show this again", and never shows inside the Cairo Code Agent app.
@@ -168,11 +172,12 @@ All robot blocks live under **Cairo Robot Kit V1** in the toolbox. Each sub-cate
 | **DC Motors Control** | Move Motor · Stop Motor | Drive either motor forward or backward at 0–100% speed, or stop one or both |
 | **Servo Motor** | Rotate to | Turn a servo on a port to an angle from 0° to 180° |
 | **LEDs** | Onboard LED · LEDs Module | Switch the onboard LED, or control a module's colour, state and intensity |
+| **Buzzer** | Beep · Play sound · Play note · Rest · Play tone · Start tone · Stop | Sounds, notes and ready-made tunes on the built-in buzzer (GPIO 9, fixed on the robot board) |
 | **Ultrasonic Sensor** | Distance | Read the distance to an object |
 | **LDR Sensor** | Light level | Read the light intensity around the robot |
 | **Time Control** | Delay | Wait for a number of milliseconds |
 | **Touch Display** | 9 blocks | Fill the background, set rotation, cursor, text size, font and colour, then print text (built on `TFT_eSPI`) |
-| **Serial Monitor** | Serial Print · Serial Print Line | Send values to the serial monitor |
+| **Serial Communication** | Start · Print · Print line · Data available · Read text / number / character | Send and read values over USB (same blocks as the Arduino and ESP32 boards) |
 
 The standard Blockly categories (Logic, Loops, Math, Text, Lists, Colour, Variables, Functions) are available on every board.
 

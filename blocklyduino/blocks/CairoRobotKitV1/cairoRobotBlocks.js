@@ -9,7 +9,8 @@ var CAIRO_COLOURS = {
     sensors: '#3D7BE0',
     time:    '#7B5BD1',
     display: '#C94A87',
-    serial:  '#5A6C7D'
+    serial:  '#5A6C7D',
+    buzzer:  '#D99A06'
 };
 
 
@@ -359,5 +360,118 @@ Blockly.Blocks['cairo_serial_println'] = {
         this.setNextStatement(true, null);
         this.setColour(CAIRO_COLOURS.serial); // Using a different color to distinguish from LEDs
         this.setTooltip("Displays a value in the Serial Monitor window followed with a new line.");
+    }
+};
+
+// ------------------------------------------------ BUZZER ------------------------------------------------
+// The buzzer is built into the Cairo Robot board on GPIO 9 (part of the PCB, so
+// learners don't choose a pin). Code is generated in arduino/addon/cairo_robot.js.
+
+// Note names for the "play note" block. Values are MIDI note offsets inside an octave.
+var CAIRO_NOTES = [
+    ['C', '0'], ['C#', '1'], ['D', '2'], ['D#', '3'], ['E', '4'], ['F', '5'],
+    ['F#', '6'], ['G', '7'], ['G#', '8'], ['A', '9'], ['A#', '10'], ['B', '11']
+];
+// Note lengths at 120 beats per minute (1 beat = 500 ms).
+var CAIRO_NOTE_LENGTHS = [
+    ['1 beat', '500'], ['1/2 beat', '250'], ['1/4 beat', '125'], ['2 beats', '1000'], ['4 beats', '2000']
+];
+
+Blockly.Blocks['cairo_buzzer_tone'] = {
+    init: function() {
+        this.appendValueInput('FREQ').setCheck('Number')
+            .appendField('Buzzer: play tone');
+        this.appendValueInput('DURATION').setCheck('Number')
+            .appendField('Hz for');
+        this.appendDummyInput().appendField('ms');
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('Plays a sound on the robot\'s buzzer, then waits until it ends. Higher numbers make higher sounds (try 200 to 4000 Hz).');
+    }
+};
+
+Blockly.Blocks['cairo_buzzer_note'] = {
+    init: function() {
+        this.appendDummyInput()
+            .appendField('Buzzer: play note')
+            .appendField(new Blockly.FieldDropdown(CAIRO_NOTES), 'NOTE')
+            .appendField('octave')
+            .appendField(new Blockly.FieldDropdown([['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']]), 'OCTAVE')
+            .appendField('for')
+            .appendField(new Blockly.FieldDropdown(CAIRO_NOTE_LENGTHS), 'LENGTH');
+        this.getField('OCTAVE').setValue('5');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('Plays a musical note on the robot\'s buzzer. Put several in a row to make a song. 1 beat = half a second.');
+    }
+};
+
+Blockly.Blocks['cairo_buzzer_rest'] = {
+    init: function() {
+        this.appendDummyInput()
+            .appendField('Buzzer: rest for')
+            .appendField(new Blockly.FieldDropdown(CAIRO_NOTE_LENGTHS), 'LENGTH');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('A quiet pause in your song.');
+    }
+};
+
+Blockly.Blocks['cairo_buzzer_start'] = {
+    init: function() {
+        this.appendValueInput('FREQ').setCheck('Number')
+            .appendField('Buzzer: start tone');
+        this.appendDummyInput().appendField('Hz');
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('Starts a sound that keeps playing until you use "Buzzer: stop". Your program carries on at once, so you can change the tone with a sensor.');
+    }
+};
+
+Blockly.Blocks['cairo_buzzer_stop'] = {
+    init: function() {
+        this.appendDummyInput().appendField('Buzzer: stop');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('Stops the buzzer sound.');
+    }
+};
+
+Blockly.Blocks['cairo_buzzer_beep'] = {
+    init: function() {
+        this.appendValueInput('TIMES').setCheck('Number')
+            .appendField('Buzzer: beep');
+        this.appendDummyInput().appendField('times');
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('Short beeps, like a robot saying "beep beep".');
+    }
+};
+
+Blockly.Blocks['cairo_buzzer_melody'] = {
+    init: function() {
+        this.appendDummyInput()
+            .appendField('Buzzer: play sound')
+            .appendField(new Blockly.FieldDropdown([
+                ['Robot start', 'STARTUP'],
+                ['Success', 'SUCCESS'],
+                ['Oops', 'ERROR'],
+                ['Siren', 'SIREN'],
+                ['Twinkle Twinkle', 'TWINKLE'],
+                ['Happy Birthday', 'BIRTHDAY']
+            ]), 'MELODY');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(CAIRO_COLOURS.buzzer);
+        this.setTooltip('Plays a ready-made sound or song on the robot\'s buzzer.');
     }
 };
