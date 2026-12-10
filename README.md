@@ -92,6 +92,10 @@ While the editor's files download (it can take several seconds on a first visit)
 
 When the online playground opens and Cairo Code Agent isn't running, a small card (`js/cairo_welcome.js`) reminds the learner to start it, with links to the steps in Help and to the download. It closes by itself when the agent starts, can be turned off with "Don't show this again", and never shows inside the Cairo Code Agent app.
 
+### Downloading Cairo Code Agent
+
+The "Start Cairo Code Agent" card has a **Download** button that downloads the newest installer for the learner's computer straight away (`js/cairo_download.js`). It asks GitHub's public API for the newest release (pre-releases included), so a new release shows up by itself, and guesses the computer (Windows, Mac with Apple chip or Intel, Linux .deb or AppImage); the learner can pick another one. Installers are recognised by their names (`…-win-x64.exe`, `…-mac-arm64.dmg`, `…-mac-x64.dmg`, `….deb`, `….AppImage`). If GitHub can't be reached, the button opens the releases page. The Help window and the "agent isn't running" message open the same card.
+
 ### Computers only
 
 The playground needs a computer (Windows, macOS or Linux), because programs reach the board through a USB cable and the Cairo Code Agent app. On a phone or tablet, `js/cairo_device.js` sends the visitor to `computer.html`, a short page that explains this and lets them send the link to their computer. To see that page on a computer, open the playground with `?phone=1`. If a computer is ever mistaken for a phone, opening the playground once with `?desktop=1` fixes it for that browser.

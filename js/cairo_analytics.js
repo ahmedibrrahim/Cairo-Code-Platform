@@ -17,7 +17,7 @@
  *   verify-ok/<board>   verify-fail/<board>   upload-ok/<board>   upload-fail/<board>
  *   agent-found         agent-missing         board-connected/<board>
  *   serial-monitor      serial-plotter        help-open
- *   download-agent      (a "Download Cairo Code Agent" link was clicked)
+ *   download-agent/<computer>  the Download button was clicked (win, mac-arm, mac-intel, linux-deb, linux-appimage)
  *   load-time/<range>   how long the playground took to open, e.g. load-time/2-4s
  */
 var CairoAnalytics = (function() {
@@ -77,7 +77,7 @@ var CairoAnalytics = (function() {
         // Clicks on any link to the agent's download page.
         document.addEventListener('click', function(e) {
             var a = e.target && e.target.closest && e.target.closest('a[href*="Cairo-Code-Agent/releases"]');
-            if (a) event('download-agent');
+            if (a && a.id !== 'cw-dl') event('download-agent');   // the card's button counts itself, with the computer type
         }, true);
 
         // How long the page took to open (until everything loaded), in rough ranges.
