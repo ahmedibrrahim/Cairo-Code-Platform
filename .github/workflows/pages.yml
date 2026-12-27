@@ -39,7 +39,7 @@ jobs:
           mkdir _site
           rsync -a ./ _site/ \
             --exclude '.git' --exclude '.github' --exclude '_site' \
-            --exclude 'tools' --exclude 'TclHTTPD' --exclude 'docs' \
+            --exclude 'tools' --exclude 'TclHTTPD' --exclude 'docs' --exclude 'CLAUDE.md' \
             --exclude '.DS_Store' --exclude 'debug.log'
           du -sh _site
 
