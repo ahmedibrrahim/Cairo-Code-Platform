@@ -120,16 +120,17 @@ Blockly.Arduino.init = function (workspace) {
     Blockly.Arduino.variableDB_.setVariableMap(workspace.getVariableMap());
     Blockly.Arduino.definitions_['variables'] = "";
 
-    // get all types from all variable in workspace
+    // Declare every variable that has a type, with the same name the blocks use.
+    // Loop counters have no type: the loop declares them.
     var allTypes = Code.workspace.getVariableTypes();
-    for (var i = 0; i < allTypes.length - 1; i++) {
-        var defvars = [];
+    for (var i = 0; i < allTypes.length; i++) {
         // get all variable for one of this type
-        var allVarOfType = Code.workspace.getVariablesOfType(allTypes[i]);
-        for (var j = 0; j < allVarOfType.length; j++) {
-            defvars.push(allVarOfType[j].name);
+        var defvars = Code.workspace.getVariablesOfType(allTypes[i]).map(function (variable) {
+            return Blockly.Arduino.variableDB_.getName(variable.getId(), Blockly.Variables.NAME_TYPE);
+        });
+        if (allTypes[i] && defvars.length) {
+            Blockly.Arduino.definitions_['variables'] += allTypes[i] + ' ' + defvars.join(', ') + ';\n';
         }
-        Blockly.Arduino.definitions_['variables'] += allTypes[i] + ' ' + defvars.join(', ') + ';\n';
     }
 };
 

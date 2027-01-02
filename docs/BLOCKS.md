@@ -33,6 +33,12 @@ Everything the learner drops becomes `loop()`. Code for other places goes in the
 
 Shared keys: `cairo_lib` (include) and `cairo_init` (`Cairo.begin();`) for kit blocks. Use `MSSGen.serial()` for `Serial.begin(115200)`, `MSSGen.pinMode(pin, mode)` for pins and `ensureTftSetup()` for the display.
 
+## Loop variables
+
+C++ needs a type for every variable. `Blockly.Arduino.loops.typeOf(block)` in `blocklyduino/arduino/blockly/loops.js` works it out from the plugged-in block: `int`, `long` (an Uno `int` stops at 32767), `float`, `bool` or `String`. A new value block that gives a `float` or a `long` must be added to `BLOCK_TYPES` there, or loops will keep its value in an `int`.
+
+A loop counter without a type (the default `i`) exists only inside its loop. A learner's own typed variable is used directly when its type can hold the values.
+
 ## One block, several boards
 
 `mss_*` blocks ask which board is selected:

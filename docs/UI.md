@@ -23,7 +23,8 @@ To switch on Arabic, all of this is needed:
 1. Add `'ar'` to `Code.AVAILABLE_LANGUAGES`, and check the right-to-left layout.
 2. Add the missing keys: `boardModal_features` in `UI_ar.js`; `CAT_CAIRO_BOARD` and `CAT_DC_MOTORS_CONTROL` in `categories_ar.js`.
 3. Move the fixed English text into messages: every `cairo_*` and `mss_*` block, their category names, and the `js/cairo_*.js` windows.
-4. Fix Arabic variable names first (`KNOWN_ISSUES.md` number 2).
+
+Arabic variable names already compile, but the Code panel shows them as letter codes (`_D8_B3...`).
 
 ## Phones
 
