@@ -66,8 +66,8 @@ var CAIRO_HELP_HTML =
     // ---------- Tips ----------
     '<h3>Handy tips</h3>' +
     '<ul class="ch-tips">' +
-    '  <li>Save your work with <b>Save as Cairo Code file</b> in the menu, and open it again with <b>Load Cairo Code file</b>.</li>' +
-    '  <li>The code panel is <b>READ-ONLY</b> by default. Flip its switch to <b>EDITING</b> to type in it (your typing is replaced when blocks change).</li>' +
+    '  <li>Your program is saved in this browser by itself. To keep it for good, or to move it to another computer, use <b>Save as Cairo Code file</b> in the menu, and open it again with <b>Load Cairo Code file</b>.</li>' +
+    '  <li>The code panel is <b>READ-ONLY</b> by default. Flip its switch to <b>EDITING</b> to type in it: <b>Verify</b> and <b>Upload</b> then use what you typed. Blocks can\'t read your typing. To go back to the blocks, flip the switch again.</li>' +
     '  <li>Press <kbd>Shift</kbd> + <kbd>Ctrl</kbd> + <kbd>K</kbd> to move around the blocks with the keyboard.</li>' +
     '  <li>For the <b>Plotter</b>, print one line per reading, like <code>temp:23.5,light:512</code> or just <code>23.5 512</code>.</li>' +
     '  <li>The Serial Monitor speed must match <code>Serial.begin()</code> in your program (115200 for the Cairo kit).</li>' +

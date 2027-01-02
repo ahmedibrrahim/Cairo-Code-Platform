@@ -15,6 +15,23 @@ goog.provide('Blockly.Arduino.colour');
 
 goog.require('Blockly.Arduino');
 
+// A colour is a text like "#ff8000": two hexadecimal digits each for red, green and blue.
+
+/** Name of a helper function that writes three numbers from 0 to 255 as a colour. */
+Blockly.Arduino.colour.provideText = function () {
+    return Blockly.Arduino.provideFunction_('colourText', [
+        'String ' + Blockly.Arduino.FUNCTION_NAME_PLACEHOLDER_ + '(byte red, byte green, byte blue) {',
+        '  char text[8];',
+        '  snprintf(text, sizeof(text), "#%02x%02x%02x", red, green, blue);',
+        '  return text;',
+        '}']);
+};
+
+/** Code of a colour input. An empty one is black. */
+Blockly.Arduino.colour.argument = function (block, name) {
+    return Blockly.Arduino.logic.getValueBlock(block, name) ?
+            Blockly.Arduino.texts.argument(block, name) : '"#000000"';
+};
 
 Blockly.Arduino['colour_picker'] = function (block) {
     // Colour picker.
@@ -24,58 +41,39 @@ Blockly.Arduino['colour_picker'] = function (block) {
 
 Blockly.Arduino['colour_random'] = function (block) {
     // Generate a random colour.
-    var functionName = Blockly.Arduino.provideFunction_('colourRandom',
-            ['function ' + Blockly.Arduino.FUNCTION_NAME_PLACEHOLDER_ + '() {',
-                '  String colorRand = "";',
-                '  for (int i = 0; i < 6; i++) {',
-                '    int randNum = random(0, 16);',
-                '    colorRand += String(randNum, HEX);',
-                '  }',
-                '  return (\'#\' + colorRand);',
-                '}']);
-    var code = functionName + '()';
-    return [code, Blockly.Arduino.ORDER_FUNCTION_CALL];
+    return [Blockly.Arduino.colour.provideText() + '(random(256), random(256), random(256))',
+        Blockly.Arduino.ORDER_ATOMIC];
 };
 
 Blockly.Arduino['colour_rgb'] = function (block) {
     // Compose a colour from RGB components expressed as percentages.
-    var red = Blockly.Arduino.valueToCode(block, 'RED', Blockly.Arduino.ORDER_COMMA) || 0;
-    var green = Blockly.Arduino.valueToCode(block, 'GREEN', Blockly.Arduino.ORDER_COMMA) || 0;
-    var blue = Blockly.Arduino.valueToCode(block, 'BLUE', Blockly.Arduino.ORDER_COMMA) || 0;
-    var functionName = Blockly.Arduino.provideFunction_(
-            'colourRgb',
-            ['String ' + Blockly.Arduino.FUNCTION_NAME_PLACEHOLDER_ +
-                        '(int r, int g, int b) {',
-                '  r = max(min(r * 2.55, 255), 0);',
-                '  g = max(min(g * 2.55, 255), 0);',
-                '  b = max(min(b * 2.55, 255), 0);',
-                '  return (\'#\' + String(r, HEX) + String(g, HEX) + String(b, HEX));',
-                '}']);
-    var code = functionName + '(' + red + ', ' + green + ', ' + blue + ')';
-    return [code, Blockly.Arduino.ORDER_FUNCTION_CALL];
+    var colourText = Blockly.Arduino.colour.provideText();
+    var parts = ['RED', 'GREEN', 'BLUE'].map(function (name) {
+        return Blockly.Arduino.MathArduino.number(block, name, Blockly.Arduino.ORDER_NONE, '0');
+    });
+    return Blockly.Arduino.texts.call('colourRgb', 'String', 'float red, float green, float blue', [
+        '// From 0 to 100 percent, to 0 to 255.',
+        'red = constrain(red, 0, 100) * 255 / 100;',
+        'green = constrain(green, 0, 100) * 255 / 100;',
+        'blue = constrain(blue, 0, 100) * 255 / 100;',
+        'return ' + colourText + '(round(red), round(green), round(blue));'
+    ], parts);
 };
 
 Blockly.Arduino['colour_blend'] = function (block) {
     // Blend two colours together.
-    var c1 = Blockly.Arduino.valueToCode(block, 'COLOUR1', Blockly.Arduino.ORDER_COMMA) || '\'#000000\'';
-    var c2 = Blockly.Arduino.valueToCode(block, 'COLOUR2', Blockly.Arduino.ORDER_COMMA) || '\'#000000\'';
-    var ratio = Blockly.Arduino.valueToCode(block, 'RATIO', Blockly.Arduino.ORDER_COMMA) || 0.5;
-    var functionName = Blockly.Arduino.provideFunction_(
-            'colourBlend',
-            ['String ' + Blockly.Arduino.FUNCTION_NAME_PLACEHOLDER_ +
-                        '(String c1, String c2, float ratio) {',
-                '  ratio = max(min(ratio, 1), 0);',
-                '  int r1 = (c1.substring(1, 3)).toInt();',
-                '  int g1 = (c1.substring(3, 5)).toInt();',
-                '  int b1 = (c1.substring(5, 7)).toInt();',
-                '  int r2 = (c2.substring(1, 3)).toInt();',
-                '  int g2 = (c2.substring(3, 5)).toInt();',
-                '  int b2 = (c2.substring(5, 7)).toInt();',
-                '  int r = round(r1 * (1 - ratio) + r2 * ratio);',
-                '  int g = round(g1 * (1 - ratio) + g2 * ratio);',
-                '  int b = round(b1 * (1 - ratio) + b2 * ratio);',
-                '  return (\'#\' + String(r) + String(g) + String(b));',
-                '}']);
-    var code = functionName + '(' + c1 + ', ' + c2 + ', ' + ratio + ')';
-    return [code, Blockly.Arduino.ORDER_FUNCTION_CALL];
+    var colourText = Blockly.Arduino.colour.provideText();
+    return Blockly.Arduino.texts.call('colourBlend', 'String', 'String first, String second, float ratio', [
+        '// Ratio 0 is the first colour, 1 is the second.',
+        'ratio = constrain(ratio, 0, 1);',
+        'int mix[3];',
+        'for (int i = 0; i < 3; i++) {',
+        '  // Red, green and blue are two hexadecimal digits each.',
+        '  int from = strtol(first.substring(i * 2 + 1, i * 2 + 3).c_str(), NULL, 16);',
+        '  int to = strtol(second.substring(i * 2 + 1, i * 2 + 3).c_str(), NULL, 16);',
+        '  mix[i] = round(from + (to - from) * ratio);',
+        '}',
+        'return ' + colourText + '(mix[0], mix[1], mix[2]);'
+    ], [Blockly.Arduino.colour.argument(block, 'COLOUR1'), Blockly.Arduino.colour.argument(block, 'COLOUR2'),
+        Blockly.Arduino.MathArduino.number(block, 'RATIO', Blockly.Arduino.ORDER_NONE, '0.5')]);
 };

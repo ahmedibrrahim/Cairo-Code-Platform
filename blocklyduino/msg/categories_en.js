@@ -19,7 +19,6 @@ Blockly.Msg.CAT_DC_MOTORS_CONTROL = "DC Motors Control";
 Blockly.Msg.CAT_BOARD = "Arduino";
 Blockly.Msg.CAT_BOARD_IO = "Input / Output";
 Blockly.Msg.CAT_BOARD_SERIAL = "Serial communication";
-Blockly.Msg.CAT_IKS01A3 = "X-NUCLEO-IKS01A3";
 Blockly.Msg.CAT_SERVO = "Servo";
 Blockly.Msg.CAT_SEEED = "Seeed studio";
 Blockly.Msg.CAT_GROVE = "Grove";

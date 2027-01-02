@@ -131,7 +131,7 @@ var toolbox_standard = {
                     "type": "text_join"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='text_append'><value name='TEXT'><shadow type='text'></shadow></value></block>"
+                  "blockxml": "<block type='text_append'><field name='VAR' variabletype='String'>message</field><value name='TEXT'><shadow type='text'></shadow></value></block>"
                 }, {
                   "kind": "block",
                   "blockxml": "<block type='text_length'><value name='VALUE'><shadow type='text'><field name='TEXT'>abc</field></shadow></value></block>"
@@ -140,13 +140,13 @@ var toolbox_standard = {
                   "blockxml": "<block type='text_isEmpty'><value name='VALUE'><shadow type='text'><field name='TEXT'></field></shadow></value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='text_indexOf'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>text</field> </block> </value> <value name='FIND'> <shadow type='text'> <field name='TEXT'>abc</field> </shadow> </value></block>"
+                  "blockxml": "<block type='text_indexOf'><value name='VALUE'> <shadow type='text'> <field name='TEXT'>abcd</field> </shadow> </value> <value name='FIND'> <shadow type='text'> <field name='TEXT'>abc</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='text_charAt'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>text</field> </block> </value></block>"
+                  "blockxml": "<block type='text_charAt'><value name='VALUE'> <shadow type='text'> <field name='TEXT'>abcd</field> </shadow> </value><value name='AT'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='text_getSubstring'><value name='STRING'> <block type='variables_get'> <field name='VAR'>text</field> </block> </value></block>"
+                  "blockxml": "<block type='text_getSubstring'><value name='STRING'> <shadow type='text'> <field name='TEXT'>abcd</field> </shadow> </value><value name='AT1'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value><value name='AT2'> <shadow type='math_number'> <field name='NUM'>3</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
                   "blockxml": "<block type='text_changeCase'><value name='TEXT'> <shadow type='text'> <field name='TEXT'>abc</field> </shadow> </value></block>"
@@ -161,7 +161,7 @@ var toolbox_standard = {
                   "blockxml": "<block type='text_replace'><value name='FROM'> <shadow type='text'></shadow> </value> <value name='TO'> <shadow type='text'></shadow> </value> <value name='TEXT'> <shadow type='text'></shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='text_count'><value name='TEXT'> <shadow type='text'></shadow> </value></block>"
+                  "blockxml": "<block type='text_reverse'><value name='TEXT'> <shadow type='text'> <field name='TEXT'>abc</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
                   "blockxml": "<block type='text_print'><value name='TEXT'> <shadow type='text'> <field name='TEXT'>abc</field> </shadow> </value></block>"
@@ -182,40 +182,49 @@ var toolbox_standard = {
             },
             "contents": [{
                   "kind": "block",
+                  "blockxml": "<block type='variables_set'><field name='VAR'>list</field><value name='VALUE'> <block type='lists_create_with'><mutation items='3'></mutation><value name='ADD0'> <shadow type='math_number'> <field name='NUM'>3</field> </shadow> </value><value name='ADD1'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value><value name='ADD2'> <shadow type='math_number'> <field name='NUM'>2</field> </shadow> </value></block> </value></block>"
+                }, {
+                  "kind": "block",
+                  "blockxml": "<block type='variables_get'><field name='VAR'>list</field></block>"
+                }, {
+                  "kind": "block",
                   "blockxml": "<block type='lists_create_with'><mutation items='0'></mutation></block>"
                 }, {
                   "kind": "block",
                     "type": "lists_create_with"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='lists_repeat'><value name='TEXT'> <shadow type='text'> <field name='TEXT'>abc</field> </shadow> </value></block>"
+                  "blockxml": "<block type='lists_repeat'><value name='ITEM'> <shadow type='math_number'> <field name='NUM'>0</field> </shadow> </value><value name='NUM'> <shadow type='math_number'> <field name='NUM'>5</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                    "type": "lists_length"
+                  "blockxml": "<block type='lists_length'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
                 }, {
                   "kind": "block",
-                    "type": "lists_isEmpty"
+                  "blockxml": "<block type='lists_isEmpty'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='lists_indexOf'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
+                  "blockxml": "<block type='lists_indexOf'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value><value name='FIND'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='lists_getIndex'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
+                  "blockxml": "<block type='lists_getIndex'><value name='VALUE'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value><value name='AT'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='lists_setIndex'><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
+                  "blockxml": "<block type='lists_setIndex'><mutation at='true'></mutation><field name='MODE'>SET</field><field name='WHERE'>FROM_START</field><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value><value name='AT'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value><value name='TO'> <shadow type='math_number'> <field name='NUM'>5</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='lists_getSublist'><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
+                  "blockxml": "<block type='lists_setIndex'><mutation at='false'></mutation><field name='MODE'>INSERT</field><field name='WHERE'>LAST</field><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value><value name='TO'> <shadow type='math_number'> <field name='NUM'>5</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                  "blockxml": "<block type='lists_split'><value name='DELIM'> <shadow type='text'> <field name='TEXT'>,</field> </shadow> </value></block>"
+                  "blockxml": "<block type='lists_getSublist'><mutation at1='true' at2='true'></mutation><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value><value name='AT1'> <shadow type='math_number'> <field name='NUM'>1</field> </shadow> </value><value name='AT2'> <shadow type='math_number'> <field name='NUM'>2</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                    "type": "lists_sort"
+                  "blockxml": "<block type='lists_split'><value name='INPUT'> <shadow type='text'> <field name='TEXT'>10,20,30</field> </shadow> </value><value name='DELIM'> <shadow type='text'> <field name='TEXT'>,</field> </shadow> </value></block>"
                 }, {
                   "kind": "block",
-                    "type": "lists_reverse"
+                  "blockxml": "<block type='lists_sort'><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
+                }, {
+                  "kind": "block",
+                  "blockxml": "<block type='lists_reverse'><value name='LIST'> <block type='variables_get'> <field name='VAR'>list</field> </block> </value></block>"
                 }
             ]
         }, {

@@ -54,7 +54,6 @@ Code.setBoard = function () {
  */
 Code.changeBoard = function (boardId)  {
     // boardId (optional): choose this board instead of the one picked in the board list
-    // ("none" clears the choice, for example when the board is unplugged).
     var boardMenu = document.getElementById('boardDescriptionSelector');
     var newBoard = encodeURIComponent(boardId || boardMenu.options[boardMenu.selectedIndex].value);
     var search = window.location.search;
@@ -68,14 +67,23 @@ Code.changeBoard = function (boardId)  {
     if (!profile[newBoard]) {
         newBoard = "none";
     }
+    // No board has no pins, so going back to "none" would wipe the pins of the
+    // blocks. The chosen board stays until another one is chosen.
+    if (newBoard === "none" && profile["default"]._id !== "none") {
+        document.getElementById('overlayForModals').style.display = "none";
+        document.getElementById('boardListModal').classList.remove('show');
+        return;
+    }
     profile["default"] = profile[newBoard][0];
 	document.getElementById("boardDescriptionSelector").selectedIndex = newBoard;
 	document.getElementById("boardDescriptionSelector").value = newBoard;
 	document.getElementById("boardSelected_span").textContent = profile["default"].description;
 	var portNow = document.getElementById('serialMenu').value;
 	document.getElementById("portSelected_span").textContent = portNow && portNow !== 'none' ? ' : ' + portNow : '';
-	// Keep the page address valid on any host (localhost, 127.0.0.1, or a website)
-	window.history.pushState({}, "blocklyduino", window.location.pathname + search);
+	// Keep the page address valid on any host (localhost, 127.0.0.1, or a website).
+	// It replaces the old address: with a new history entry, the browser's Back button
+	// would change the board in the address but not the blocks.
+	window.history.replaceState({}, "blocklyduino", window.location.pathname + search);
 	// "reboot" elements
 	document.getElementById('overlayForModals').style.display = "none";
 	document.getElementById('boardListModal').classList.remove('show');
@@ -83,8 +91,7 @@ Code.changeBoard = function (boardId)  {
 	// Show this board's blocks, and rebuild the blocks already in the workspace
 	// so their pin lists match the new board.
 	Code.workspace.updateToolbox(Code.buildToolbox());
-	var xml = Blockly.Xml.workspaceToDom(Code.workspace);
-	Blockly.Xml.clearWorkspaceAndLoadFromXml(xml, Code.workspace);
+	Code.putBlocks(Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(Code.workspace)));
 }
 ;
 

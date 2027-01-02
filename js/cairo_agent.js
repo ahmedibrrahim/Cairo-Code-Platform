@@ -75,7 +75,7 @@ var CairoAgent = (function() {
             return {
                 title: "Safari can't reach Cairo Code Agent",
                 message: 'Safari does not let websites talk to apps on your computer. Use one of these instead:',
-                steps: ['Open this page in Google Chrome or Microsoft Edge.', 'Or use the playground inside the Cairo Code Agent app (menu: Open Cairo Coding Playground).'],
+                steps: ['Open this page in Google Chrome or Microsoft Edge.', 'Or use the playground inside the Cairo Code Agent app (menu: Open Offline Cairo Coding Playground).'],
                 download: true
             };
         }

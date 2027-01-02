@@ -34,7 +34,7 @@ Blockly.Blocks['controls_switch'] = {
         this.setStyle('logic_blocks');
         this.appendDummyInput()
             .appendField(Blockly.Msg.CONTROLS_SWITCH_VAR_TITLE)
-            .appendField(new Blockly.FieldVariable(Blockly.Msg.VARIABLES_GET_ITEM), 'SWVAR')
+            .appendField(new Blockly.FieldVariable(null, null, null, 'int'), 'SWVAR')
             .appendField(Blockly.Msg.CONTROLS_SWITCH_VAR_TAIL);
         this.contextMenuMsg_ = Blockly.Msg.VARIABLES_GET_CREATE_SET;
         this.contextMenuType_ = 'variables_set';
@@ -163,7 +163,6 @@ Blockly.Blocks['controls_switch'] = {
                 case 'controls_case_break':
                     this.casebreakCount_++;
                     var ifInput = this.appendValueInput('CASE' + this.casebreakCount_)
-                        .setCheck('Number')
                         .appendField(Blockly.Msg.CONTROLS_SWITCH_MSG_CASEBREAK);
                     var doInput = this.appendStatementInput('DO' + this.casebreakCount_);
                     doInput.appendField(Blockly.Msg.CONTROLS_SWITCH_MSG_DO);

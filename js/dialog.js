@@ -118,15 +118,7 @@ function collapsibleContentInit() {
 }
 
 function toggleEditorReadOnly(item) {
-    if (item.checked) {
-        editor.setOptions({
-            readOnly: false
-        })
-    } else {
-        editor.setOptions({
-            readOnly: true
-        })
-    }
+    CairoEditor.toggle(item.checked);
 }
 
 /*

@@ -7,7 +7,7 @@ Two copies reach learners, at different times:
 | Website, code.makesomestuff.org | Every push to `main` (`.github/workflows/pages.yml`), within minutes. No tests run |
 | Offline copy inside the agent | An agent release whose `PLATFORM_VERSION` names a tag of this repo |
 
-The website leaves out `tools`, `TclHTTPD`, `docs`, `CLAUDE.md`, `.github`, `.DS_Store` and `debug.log`. The agent's `scripts/prepare-platform.js` has its own list. Everything else in this repo is public on the site.
+The website leaves out `docs`, `CLAUDE.md`, `.github` and `.DS_Store`. The agent's `scripts/prepare-platform.js` has its own list. Everything else in this repo is public on the site.
 
 ## Before merging
 

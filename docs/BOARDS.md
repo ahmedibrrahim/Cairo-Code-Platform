@@ -8,7 +8,7 @@
 | `arduino_uno` | `MSS_ARDUINO` | `arduino:avr:uno` |
 | `arduino_nano` | `MSS_ARDUINO` | `arduino:avr:nano:cpu=atmega328old` (old bootloader, most clones) |
 
-With no board chosen (`none`), the Cairo kit blocks are shown.
+With no board chosen (`none`), the Cairo kit blocks are shown. `none` has no pins, so once a board is chosen it is never cleared, except by Reset.
 
 A profile in `blocklyduino/js/boards_data.js` holds the details panel (`details`, empty values are hidden), `family` (`cairo`, `esp32`, `arduino`), `toolbox`, `upload_arg`, and the pin lists that blocks read (`dropdownDigital`, `dropdownPWM`, `dropdownAnalog`, each `[label, value]`).
 
@@ -37,7 +37,7 @@ The source of truth is `libraries/CairoRobot/CairoRobot.cpp` in the agent repo.
 | Buzzer | 9 (set in `cairo_robot.js`, not in the library) |
 | Display (ILI9486, SPI) | MISO 13, MOSI 21, SCLK 11, CS 12, DC 47, RST 14, touch CS 10 |
 
-Port 4 has no analog input: on the ESP32-S3, `analogRead` works on GPIO 1 to 20.
+Port 4 has no analog input: on the ESP32-S3, `analogRead` works on GPIO 1 to 20. So the LDR block offers ports 1 to 3.
 
 ## Detection
 

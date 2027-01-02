@@ -1,13 +1,3 @@
-Makefile
-Makefile.in
 *~
 *#
-ArduinoHttpd
-BuildData/tclkit
-autom4te.cache/*
-config.log
-config.status
-configure
-                
 .DS_Store
-blocklyduino/.DS_Store

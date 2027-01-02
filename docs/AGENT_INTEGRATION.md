@@ -14,7 +14,7 @@ The message formats are in `docs/API.md` in the agent repo. This page covers the
 
 `Code.runJob('verify' | 'upload')`:
 
-1. Generates the code from the blocks. The text in the Code panel is not used.
+1. Takes the code typed in the Code panel (`CairoEditor.typedCode()`), or else generates it from the blocks. If a block fails, it says so and stops.
 2. `Code.uploadCode` turns the board key into its `upload_arg` and stops if no board is chosen. The port is checked by the agent.
 3. It then finds the agent, then `Code.streamBuild` (`POST /api/build`, live progress) or, for old agents, `Code.legacyBuild` (`POST /api/upload`).
 4. `Code.progress` and `Code.output` show the result, and `Code.agentErrorText` turns errors into friendly text.
@@ -22,7 +22,7 @@ The message formats are in `docs/API.md` in the agent repo. This page covers the
 
 ## Ports
 
-`Code.refreshPorts` reads `/api/ports`. `Code.autoDetect` listens to the `ports` socket event, so plugging a board in updates the list and suggests a board.
+`Code.refreshPorts` reads `/api/ports`. `Code.autoDetect` listens to the `ports` socket event, so plugging a board in updates the list and selects its board, or asks first when there are blocks in the workspace. Unplugging clears only the port.
 
 ## Serial Monitor and Plotter: `js/cairo_serial.js`
 
