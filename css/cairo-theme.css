@@ -3302,3 +3302,36 @@ select:not([size]):not([multiple]):focus-visible {
 #cairo-welcome.is-connected .cw-dl {
     display: none;
 }
+
+/* ------------------------------------------------------------------ */
+/* Colour swatch on a block (mssColourField in mss_blocks.js)          */
+/* The white ring and dark edge keep any colour visible on any block.  */
+/* ------------------------------------------------------------------ */
+.blocklyFieldRect.cairoSwatch {
+    rx: 7px;
+    ry: 7px;
+    stroke: #fff !important;
+    stroke-width: 2.5px;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, .75));
+    cursor: pointer;
+}
+
+.blocklyEditableText:hover .cairoSwatch {
+    stroke-width: 3.5px;
+}
+
+/* The colour grid that opens from a swatch. UI.css styles every table, which
+   made this one too narrow for its 7 columns and cut off the last colours. */
+table.blocklyColourTable {
+    display: table;
+    width: auto;
+    height: auto;
+    margin: 4px;
+    border-collapse: collapse;
+}
+
+table.blocklyColourTable > tr > td {
+    display: table-cell;
+    width: 26px;
+    height: 26px;
+}

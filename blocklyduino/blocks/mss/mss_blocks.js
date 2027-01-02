@@ -86,6 +86,30 @@ function mssValue(block, colour, type, tooltip) {
     block.setInputsInline(true);
 }
 
+/**
+ * A colour field that shows a swatch to click. A plain Blockly.FieldColour
+ * paints the whole block with the chosen colour in the rounded block style, so
+ * the block loses its category colour, and its text can disappear.
+ * Also used by the Touch Display blocks. Look: .cairoSwatch in css/cairo-theme.css.
+ */
+function mssColourField(hex) {
+    var field = new Blockly.FieldColour(hex);
+    field.getConstants = function () {
+        var base = Blockly.FieldColour.prototype.getConstants.call(this);
+        if (!base) return base;                        // not on the page yet
+        var own = Object.create(base);
+        own.FIELD_COLOUR_FULL_BLOCK = false;
+        own.FIELD_COLOUR_DEFAULT_WIDTH = 40;
+        own.FIELD_COLOUR_DEFAULT_HEIGHT = 26;
+        return own;
+    };
+    field.initView = function () {
+        Blockly.FieldColour.prototype.initView.call(this);
+        this.borderRect_.classList.add('cairoSwatch');
+    };
+    return field;
+}
+
 /* ------------------------------------------------------------------ */
 /* Output                                                               */
 /* ------------------------------------------------------------------ */
@@ -124,19 +148,8 @@ Blockly.Blocks['mss_led_builtin'] = {
 
 Blockly.Blocks['mss_rgb_led'] = {
     init: function () {
-        // The rounded block style paints the whole block with the chosen colour;
-        // give this field its own settings so it shows a normal colour swatch.
-        var colour = new Blockly.FieldColour('#00a99d');
-        colour.getConstants = function () {
-            var base = Blockly.FieldColour.prototype.getConstants.call(this);
-            var own = Object.create(base);
-            own.FIELD_COLOUR_FULL_BLOCK = false;
-            own.FIELD_COLOUR_DEFAULT_WIDTH = 30;
-            own.FIELD_COLOUR_DEFAULT_HEIGHT = 24;
-            return own;
-        };
         this.appendDummyInput().appendField('set onboard RGB LED to')
-            .appendField(colour, 'COLOUR')
+            .appendField(mssColourField('#00a99d'), 'COLOUR')
             .appendField('on')
             .appendField(new Blockly.FieldDropdown([['GPIO 48', '48'], ['GPIO 38', '38']]), 'PIN');
         mssStatement(this, MSS.C.output, 'Lights the colour LED on the ESP32-S3 board. Most boards use GPIO 48; some newer (v1.1) boards use GPIO 38.');
