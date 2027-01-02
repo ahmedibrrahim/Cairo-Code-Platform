@@ -360,8 +360,8 @@ Blockly.Arduino['mss_matrix_brightness'] = function (block) {
 /* ------------------------------------------------------------------ */
 Blockly.Arduino['mss_ultrasonic_cm'] = function (block) {
     Blockly.Arduino.definitions_['mss_ultrasonic'] =
-        '// HC-SR04 ultrasonic sensor: distance in cm (0 = nothing found)\n' +
-        'long readDistanceCm(int trigPin, int echoPin) {\n' +
+        '// HC-SR04 ultrasonic sensor: distance in cm (400 = nothing near)\n' +
+        'long measureDistanceCm(int trigPin, int echoPin) {\n' +
         '  pinMode(trigPin, OUTPUT);\n' +
         '  pinMode(echoPin, INPUT);\n' +
         '  digitalWrite(trigPin, LOW);\n' +
@@ -371,6 +371,17 @@ Blockly.Arduino['mss_ultrasonic_cm'] = function (block) {
         '  digitalWrite(trigPin, LOW);\n' +
         '  long duration = pulseIn(echoPin, HIGH, 30000);  // give up after 30 ms (about 5 m)\n' +
         '  return duration / 58;\n' +
+        '}\n' +
+        'long readDistanceCm(int trigPin, int echoPin) {\n' +
+        '  long distance = measureDistanceCm(trigPin, echoPin);\n' +
+        '  if (distance == 0) {  // no echo: let the sensor finish, then try once more\n' +
+        '    delay(30);\n' +
+        '    distance = measureDistanceCm(trigPin, echoPin);\n' +
+        '  }\n' +
+        '  if (distance == 0) {  // still no echo: nothing near\n' +
+        '    distance = 400;\n' +
+        '  }\n' +
+        '  return distance;\n' +
         '}\n';
     return ['readDistanceCm(' + block.getFieldValue('TRIG') + ', ' + block.getFieldValue('ECHO') + ')', Blockly.Arduino.ORDER_ATOMIC];
 };

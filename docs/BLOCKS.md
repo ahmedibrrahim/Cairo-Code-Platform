@@ -63,6 +63,8 @@ C++ has no list that can grow, so `lists.js` adds its own `List` struct to a pro
 
 `controls_switch` writes a C++ `switch` only when every case is a different whole number. Text, decimals, variables, and a "break out of loop" inside a case need `if` / `else if`, which does the same.
 
+The ultrasonic blocks never give 0. `Cairo.getDistance` and `pulseIn` answer 0 when no echo comes back, so the generated `readDistance` (kit) and `readDistanceCm` (other boards) wait 30 ms, measure again, and then give 400 cm. Keep the wait: many HC-SR04 sensors hold ECHO high for about 38 ms when they hear nothing, and ignore a new trigger until it ends. With nothing near, one reading takes about 90 ms.
+
 ## One block, several boards
 
 `mss_*` blocks ask which board is selected:

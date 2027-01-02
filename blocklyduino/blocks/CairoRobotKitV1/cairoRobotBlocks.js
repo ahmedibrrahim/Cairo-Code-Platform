@@ -143,7 +143,7 @@ Blockly.Blocks['cairo_ultrasonic_get'] = {
             ]), "UNIT");
         this.setOutput(true, ["Number", "int", "float", "Decimal"]);
         this.setColour(CAIRO_COLOURS.sensors);
-        this.setTooltip("Returns the distance from the ultrasonic sensor.");
+        this.setTooltip("Distance to the nearest object. 400 cm (157.5 inches) means nothing is near.");
     }
 };
 

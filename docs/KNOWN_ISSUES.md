@@ -39,3 +39,4 @@ On 2 January 2027, seen working in Chrome. No real board was used.
 | Console errors at start | The comment and "minimalist" files load in order |
 | The Safari help named an old menu item | It names the right one |
 | `?url=` did nothing | The dead code is gone |
+| Ultrasonic: no echo gave 0, which looked like "very close", so a robot stopped with nothing in front of it | It measures again, then gives 400 cm (157.5 inches): "nothing near" |
