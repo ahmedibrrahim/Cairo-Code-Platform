@@ -487,8 +487,8 @@ Blockly.Blocks['mss_ultrasonic_cm'] = {
             .appendField('ECHO')
             .appendField(new Blockly.FieldDropdown(MSS.pins('digital')), 'ECHO');
         mssValue(this, MSS.C.ultrasonic, 'Number', MSS.isEsp()
-            ? 'Distance to the nearest object in cm (0 = nothing found). ESP32 pins are 3.3 V: use an HC-SR04P, or a voltage divider on ECHO.'
-            : 'Distance to the nearest object in cm (0 = nothing found).');
+            ? 'Distance to the nearest object in cm (400 = nothing near). ESP32 pins are 3.3 V: use an HC-SR04P, or a voltage divider on ECHO.'
+            : 'Distance to the nearest object in cm (400 = nothing near).');
         MSS.preset(this, 'TRIG', { arduino: '9', esp32: '5', esp32s3: '13' });
         MSS.preset(this, 'ECHO', { arduino: '10', esp32: '18', esp32s3: '14' });
     }

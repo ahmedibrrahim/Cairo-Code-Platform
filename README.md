@@ -207,7 +207,7 @@ Choose an Arduino or ESP32 board and the toolbox shows its own category (**Ardui
 | **Servo Motor** | Connect · Set angle · Read angle · Release | ✓ | ✓ | ✓ |
 | **L298N Motor Driver** | Set up motor A/B · Drive · Stop · Robot forward / backward / left / right | ✓ | ✓ | ✓ |
 | **LED Matrix** (8×8, MAX7219) | Set up · Draw · Pixel · Clear · Brightness | ✓ | ✓ | ✓ |
-| **Ultrasonic Sensor** | Distance in cm | ✓ | ✓ | ✓ |
+| **Ultrasonic Sensor** | Distance in cm (400 = nothing near) | ✓ | ✓ | ✓ |
 | **Light Sensor (LDR)** | Light level % · It is dark | ✓ | ✓ | ✓ |
 | **Sound Sensor (MIC)** | Sound level % · Sound detected | ✓ | ✓ | ✓ |
 | **Buzzer** | Play note · Play frequency · Stop | ✓ | ✓ | ✓ |

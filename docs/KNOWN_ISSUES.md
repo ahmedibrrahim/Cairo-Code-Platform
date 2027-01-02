@@ -39,3 +39,4 @@ On 2 January 2027, seen working in Chrome. No real board was used.
 | Console errors at start | The comment and "minimalist" files load in order |
 | The Safari help named an old menu item | It names the right one |
 | `?url=` did nothing | The dead code is gone |
+| Ultrasonic on Arduino and ESP32 boards: no echo gave 0, which looked like "very close" | It measures again, then gives 400 cm: "nothing near". The kit's fix is in the agent's CairoRobot library 1.1.0 |
