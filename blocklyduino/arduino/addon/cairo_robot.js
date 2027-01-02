@@ -223,24 +223,8 @@ Blockly.Arduino['cairo_ultrasonic_get'] = function(block) {
     Blockly.Arduino.includes_['cairo_lib'] = '#include <CairoRobot.h>';
     Blockly.Arduino.setups_['cairo_init'] = 'Cairo.begin();';
 
-    // Cairo.getDistance() gives 0 when no echo comes back, which looks like "very close".
-    // Fixed here and not in the CairoRobot library, so that agents already installed get it too.
-    Blockly.Arduino.definitions_['cairo_ultrasonic'] =
-        '// Ultrasonic sensor: distance to the nearest object (400 cm = nothing near)\n' +
-        'float readDistance(int port, bool inInches) {\n' +
-        '  float distance = Cairo.getDistance(port, inInches);\n' +
-        '  if (distance == 0) {  // no echo: let the sensor finish, then try once more\n' +
-        '    delay(30);\n' +
-        '    distance = Cairo.getDistance(port, inInches);\n' +
-        '  }\n' +
-        '  if (distance == 0) {  // still no echo: nothing near\n' +
-        '    distance = inInches ? 157.5 : 400;\n' +
-        '  }\n' +
-        '  return distance;\n' +
-        '}\n';
-
     // The order of operations ensures it is treated as a single value
-    var code = 'readDistance(' + port + ', ' + isInch + ')';
+    var code = 'Cairo.getDistance(' + port + ', ' + isInch + ')';
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 

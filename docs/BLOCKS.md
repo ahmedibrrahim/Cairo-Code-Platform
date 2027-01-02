@@ -63,7 +63,7 @@ C++ has no list that can grow, so `lists.js` adds its own `List` struct to a pro
 
 `controls_switch` writes a C++ `switch` only when every case is a different whole number. Text, decimals, variables, and a "break out of loop" inside a case need `if` / `else if`, which does the same.
 
-The ultrasonic blocks never give 0. `Cairo.getDistance` and `pulseIn` answer 0 when no echo comes back, so the generated `readDistance` (kit) and `readDistanceCm` (other boards) wait 30 ms, measure again, and then give 400 cm. Keep the wait: many HC-SR04 sensors hold ECHO high for about 38 ms when they hear nothing, and ignore a new trigger until it ends. With nothing near, one reading takes about 90 ms.
+The ultrasonic blocks should never give 0 for "no echo". On Arduino and ESP32 boards the generated `readDistanceCm` waits 30 ms, measures again, and then gives 400 cm. Keep the wait: many HC-SR04 sensors hold ECHO high for about 38 ms when they hear nothing, and ignore a new trigger until it ends. With nothing near, one reading takes about 90 ms. The kit block calls `Cairo.getDistance`, and the CairoRobot library in the agent repo does the same from version 1.1.0 (agents up to 1.0.2 have the older library, which gives 0).
 
 ## One block, several boards
 

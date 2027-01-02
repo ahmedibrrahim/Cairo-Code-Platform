@@ -153,19 +153,6 @@ The blocks above generate this sketch, which appears live in the code panel:
 ```cpp
 #include <CairoRobot.h>
 
-// Ultrasonic sensor: distance to the nearest object (400 cm = nothing near)
-float readDistance(int port, bool inInches) {
-  float distance = Cairo.getDistance(port, inInches);
-  if (distance == 0) {  // no echo: let the sensor finish, then try once more
-    delay(30);
-    distance = Cairo.getDistance(port, inInches);
-  }
-  if (distance == 0) {  // still no echo: nothing near
-    distance = inInches ? 157.5 : 400;
-  }
-  return distance;
-}
-
 void setup() {
   Cairo.begin();
 }
@@ -176,7 +163,7 @@ void loop() {
     Cairo.stopMotor(3);
   }
 
-  if (readDistance(1, false) < 20) {
+  if (Cairo.getDistance(1, false) < 20) {
     Cairo.setOnboardLED(true);
   }
 }
@@ -194,7 +181,7 @@ All robot blocks live under **Cairo Robot Kit V1** in the toolbox. Each sub-cate
 | **Servo Motor** | Rotate to | Turn a servo on a port to an angle from 0° to 180° |
 | **LEDs** | Onboard LED · LEDs Module | Switch the onboard LED, or control a module's colour, state and intensity |
 | **Buzzer** | Beep · Play sound · Play note · Rest · Play tone · Start tone · Stop | Sounds, notes and ready-made tunes on the built-in buzzer (GPIO 9, fixed on the robot board) |
-| **Ultrasonic Sensor** | Distance | Read the distance to an object, in cm or inches. 400 cm (157.5 inches) means nothing is near |
+| **Ultrasonic Sensor** | Distance | Read the distance to an object |
 | **LDR Sensor** | Light level | Read the light around the robot, as a percentage or as the sensor's raw number (ports 1 to 3) |
 | **Time Control** | Delay | Wait for a number of milliseconds |
 | **Touch Display** | 9 blocks | Fill the background, set rotation, cursor, text size, font and colour, then print text (built on `TFT_eSPI`) |

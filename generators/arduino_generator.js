@@ -50,7 +50,7 @@ Blockly.Arduino.addReservedWords(
         'struct,system,T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,TCNT1,temperatureRead,template,tft,this,throw,time,' +
         'tmpfile,touchRead,truncate,try,TWO_PI,TX,typedef,typename,uint8_t,union,unlink,using,utoa,virtual,' +
         'wchar_t,Wire,write,xor,y0,y1,yield,yn,' +
-        'readDistance,readDistanceCm,measureDistanceCm');
+        'readDistanceCm,measureDistanceCm');
 
 /**
  * Order of operation ENUMs.
