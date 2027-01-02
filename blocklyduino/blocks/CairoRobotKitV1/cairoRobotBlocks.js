@@ -152,20 +152,20 @@ Blockly.Blocks['cairo_ldr_get'] = {
     init: function() {
         this.appendDummyInput()
             .appendField("LDR: Port")
+            // No port 4: its signal pin (GPIO 38) has no analog input.
             .appendField(new Blockly.FieldDropdown([
                 ["1", "1"],
                 ["2", "2"],
-                ["3", "3"],
-                ["4", "4"]
+                ["3", "3"]
             ]), "PORT")
             .appendField("Read as")
             .appendField(new Blockly.FieldDropdown([
                 ["Percentage", "PERCENT"],
-                ["Lux", "LUX"]
+                ["Raw value (0 to 4095)", "LUX"]   // "LUX" is the old name, kept for saved projects
             ]), "MODE");
         this.setOutput(true, ["Number", "int", "float"]);
         this.setColour(CAIRO_COLOURS.sensors);
-        this.setTooltip("Returns the light intensity from the LDR sensor.");
+        this.setTooltip("Reads the light sensor (LDR): as a percentage (0 to 100), or as the sensor's raw number (0 to 4095). Plug the sensor in port 1, 2 or 3: port 4 can't measure light.");
     }
 };
 
@@ -174,8 +174,8 @@ Blockly.Blocks['delay_function'] = {
     init: function() {
         this.appendDummyInput()
             .appendField("Delay")
-            .appendField(new Blockly.FieldNumber(), "milliseconds")
-            .appendField("milliseconds")
+            .appendField(new Blockly.FieldNumber(1000, 0), "milliseconds")
+            .appendField("milliseconds");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
         this.setColour(CAIRO_COLOURS.time);

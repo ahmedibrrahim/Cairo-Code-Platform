@@ -9,19 +9,6 @@
  * @author scanet@libreduc.cc (SebCanet)
  */
 
-/*
- * auto save and restore blocks
- */
-function auto_save_and_restore_blocks() {
-    // Store the blocks for the duration of the reload.
-    // MSIE 11 does not support sessionStorage on file:// URLs.
-    if (window.sessionStorage) {
-        var xml = Blockly.Xml.workspaceToDom(Blockly.getMainWorkspace());
-        var text = Blockly.Xml.domToText(xml);
-        window.sessionStorage.loadOnceBlocks = text;
-    }
-};
-
 var fullScreen_ = false;
 
 /**
@@ -76,25 +63,25 @@ function exitFullScreen() {
 };
 
 /**
- * Copy code from div code_peek in clipboard system
+ * Copies all the code of the Code panel.
  */
 Code.copyToClipboard = function() {
-    if (document.selection) { // IE
-        var range = document.body.createTextRange();
-        range.moveToElementText(document.getElementsByClassName("ace_content")[0]);
-        range.select();
-        document.execCommand("copy");
-    } else if (window.getSelection) {
-        // var range = document.createRange();
-        // range.selectNode(document.getElementsByClassName("ace_content")[0]);
-        // window.getSelection().removeAllRanges();
-        // window.getSelection().addRange(range);
-        // }
-        // document.execCommand("copy");
-        navigator.clipboard.writeText(document.getElementsByClassName("ace_content")[0].innerText)
-            .then(() => { console.log('Code copied!') })
-            .catch((error) => { console.log('Copy failed! ${error}') });
-    }
+    var code = editor.getValue();
+    var done = function() { Code.notify('ok', 'Code copied', 'Paste it anywhere you like.'); };
+    var oldWay = function() {                       // when the browser refuses the clipboard API
+        var area = document.createElement('textarea');
+        area.value = code;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = document.execCommand('copy');
+        area.remove();
+        if (ok) done();
+        else Code.notify('plug', 'The code was not copied', 'Select it in the Code panel and copy it with the keyboard.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, oldWay);
+    else oldWay();
 };
 
 /**
@@ -223,7 +210,6 @@ Code.portWindowOpen = function() {
  */
 Code.autoDetect = (function() {
     var started = false, known = null, quietUntil = 0;
-    var autoBoard = null;      // { port, board } chosen automatically, so it can be cleared on unplug
 
     function start() {
         if (started || !CairoAgent.supports('port-watch')) return;
@@ -260,15 +246,11 @@ Code.autoDetect = (function() {
         Code.fillPortMenu(ports, current);       // keeps the learner's choice if that port is still there
 
         if (currentValid && !known[current] && before[current]) {
-            // Unplugged: clear the port, and the board too if it was chosen automatically.
+            // Unplugged: clear the port. The board stays, because the blocks' pins belong to it.
             Code.notify('plug', 'Board unplugged', current + ' was disconnected. Plug it back in to continue.');
             if (CairoSerial.isRunning()) CairoSerial.stop();
             document.getElementById('serialMenu').value = 'none';
             if (!windowOpen) Code.setPort();
-            if (autoBoard && autoBoard.port === current && Code.getStringParamFromUrl('board', '') === autoBoard.board) {
-                Code.changeBoard('none');
-            }
-            autoBoard = null;
             current = 'none'; currentValid = false;
         }
         if (windowOpen) return;                   // the learner is choosing by hand
@@ -286,7 +268,6 @@ Code.autoDetect = (function() {
         if (pick.detected) {
             var switched = Code.suggestBoard(pick, { auto: true, quiet: true });
             window.CairoAnalytics && CairoAnalytics.event('board-connected', pick.detected.ids && pick.detected.ids[0]);
-            autoBoard = { port: pick.address, board: Code.getStringParamFromUrl('board', '') };
             Code.notify('ok', pick.detected.name + ' connected', (switched ? 'Board and port selected: ' : 'Port selected: ') + pick.address);
         } else {
             Code.notify('ok', 'Board connected on ' + pick.address, 'Port selected. Choose your board type with List Boards if needed.');
@@ -365,8 +346,9 @@ Code.detectBoard = function(port) {
 };
 
 /**
- * Selects the detected board. options.auto: switch without asking (the board
- * was just plugged in); options.quiet: no popup. Returns true if it switched.
+ * Selects the detected board. options.auto: the board was just plugged in, so
+ * switch without asking when the workspace is empty; options.quiet: no popup.
+ * Returns true if it switched.
  */
 Code.suggestBoard = function(port, options) {
     options = options || {};
@@ -381,8 +363,11 @@ Code.suggestBoard = function(port, options) {
         Code.changeBoard();
         if (!options.quiet) Code.notify('ok', 'Board selected', targetName + ' on ' + port.address);
     };
-    if (options.auto || !current || !profile[current] || current === 'none') {
-        switchTo();                                                // plugged in, or nothing chosen yet
+    var hasBoard = current && profile[current] && current !== 'none';
+    var hasBlocks = Code.workspace.getAllBlocks(false).length > 0;
+    // Another board has other pins, so a program that is already there is only moved if the learner says so.
+    if (!hasBoard || (options.auto && !hasBlocks)) {
+        switchTo();
         return true;
     }
     showCairoToast('success', 'Board detected on ' + port.address,
@@ -499,57 +484,54 @@ Code.Redo = function() {
 };
 
 /**
- * Luanch blockFatcory with language argument
- */
-Code.BlockFactory = function() {
-    var lang = Code.getStringParamFromUrl('lang', '');
-    if (!lang) {
-        lang = "en";
-    }
-    parent.open('tools/blockFactory/blockFactory.html?lang=' + lang);
-};
-
-/**
- * Creates an INO file containing the Arduino code from the Blockly workspace and
- * prompts the users to save it into their local file system.
+ * Starts a new, empty project (asks first when there is something to lose).
  */
 Code.newProject = function() {
     var count = Code.workspace.getAllBlocks().length;
-    if (count > 0) {
-        Blockly.confirm(Blockly.Msg['DELETE_ALL_BLOCKS'].replace('%1', count), function(confirm) {
-            if (confirm)
-                Code.workspace.clear();
-            return true;
-        });
-    }
+    var typed = CairoEditor.typedCode() !== null;
+    if (!count && !typed) return;
+    CairoDialog.confirm({
+        title: 'Start a new project?',
+        message: (count ? Blockly.Msg['DELETE_ALL_BLOCKS'].replace('%1', count) : 'The code you typed will be removed.') +
+            (count && typed ? '\nThe code you typed will be removed too.' : ''),
+        okText: 'New project',
+        danger: true
+    }, function(ok) {
+        if (!ok) return;
+        Code.workspace.clear();
+        CairoEditor.reset();
+    });
 };
 
 /**
- * Creates an INO file containing the Arduino code from the Blockly workspace and
- * prompts the users to save it into their local file system.
+ * Saves text as a file on the learner's computer.
  */
-Code.saveCodeFile = function() {
-    var utc = new Date().toJSON().slice(0, 10).replace(/-/g, '_');
-    var dataToSave = Blockly.Arduino.workspaceToCode(Code.workspace);
-    var blob = new Blob([dataToSave], {
-        type: 'text/plain;charset=utf-8'
-    });
-    Blockly.prompt(MSG['save_span'], 'code', function(fileNameSave) {
-        if (fileNameSave) {
-            var fakeDownloadLink = document.createElement("a");
-            fakeDownloadLink.download = fileNameSave + ".ino";
-            fakeDownloadLink.href = window.URL.createObjectURL(blob);
-            fakeDownloadLink.onclick = function destroyClickedElement(event) {
-                document.body.removeChild(event.target);
-            };
-            fakeDownloadLink.style.display = "none";
-            document.body.appendChild(fakeDownloadLink);
-            fakeDownloadLink.click();
-        }
-    });
+Code.download = function(fileName, text, type) {
+    var link = document.createElement('a');
+    link.download = fileName;
+    link.href = window.URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function() { window.URL.revokeObjectURL(link.href); link.remove(); }, 1000);
 };
 
+/** Explains that a block's generator failed (see Code.generateCode). */
+Code.showBlockProblem = function() {
+    showCairoToast('error', 'One of your blocks has a problem', 'Undo your last change, or remove the block you added last. Then try again.', 0);
+};
 
+/**
+ * Saves the program as an Arduino sketch: the code typed in the Code panel, or the code of the blocks.
+ */
+Code.saveCodeFile = function() {
+    var typed = CairoEditor.typedCode();
+    var code = typed !== null ? typed : Code.generateCode();
+    if (code === null) return Code.showBlockProblem();
+    Blockly.prompt(MSG['save_span'], 'code', function(fileName) {
+        if (fileName) Code.download(fileName + '.ino', code, 'text/plain');
+    });
+};
 
 /**
  * Displays a modern non-blocking toast notification inside the platform.
@@ -707,7 +689,9 @@ Code.runJob = function(mode) {
         ? { start: 'Uploading', okTitle: 'Upload Complete', okText: 'Your program is running on the board.', failTitle: 'Upload Failed', failText: 'Check the cable, the port and the output panel.' }
         : { start: 'Verifying', okTitle: 'Program Verified', okText: 'Your program has no errors.', failTitle: 'Verification Failed', failText: 'Check the output panel below.' };
 
-    var code = Blockly.Arduino.workspaceToCode(Code.workspace);
+    var typed = CairoEditor.typedCode();
+    var code = typed !== null ? typed : Code.generateCode();
+    if (code === null) return Code.showBlockProblem();
     var boardId = Code.getStringParamFromUrl('board', '');
 
     Code.jobRunning = true;
@@ -723,7 +707,7 @@ Code.runJob = function(mode) {
         if (response) Code.showOutput(response);       // older agents send all the output at the end
 
         if (status == 200) {
-            showCairoToast('success', texts.okTitle, texts.okText);
+            showCairoToast('success', texts.okTitle, texts.okText + (typed !== null ? ' This is the code you typed, not the blocks.' : ''));
             window.CairoAnalytics && CairoAnalytics.event(mode + '-ok', boardId);
         } else if (status === 0) {
             Code.showAgentMissing();
@@ -951,92 +935,124 @@ Code.serialMonitor = function() {
 };
 
 /**
- * Creates an XML file containing the blocks from the Blockly workspace and
- * prompts the users to save it into their local file system.
+ * Saves the blocks as a .cairo file. The board is written in it ("board" on the
+ * first tag), because the pins of the blocks belong to that board.
  */
 Code.saveXmlBlocklyFile = function() {
-    var xmlData = Blockly.Xml.workspaceToDom(Code.workspace);
-    var dataToSave = Blockly.Xml.domToPrettyText(xmlData);
-    var blob = new Blob([dataToSave], {
-        type: 'text/xml;charset=utf-8'
-    });
-    Blockly.prompt(MSG['save_span'], 'my-cairo-project', function(fileNameSave) {
-        if (fileNameSave) {
-            var fakeDownloadLink = document.createElement("a");
-            fakeDownloadLink.download = fileNameSave + ".cairo";
-            fakeDownloadLink.href = window.URL.createObjectURL(blob);
-            fakeDownloadLink.onclick = function destroyClickedElement(event) {
-                document.body.removeChild(event.target);
-            };
-            fakeDownloadLink.style.display = "none";
-            document.body.appendChild(fakeDownloadLink);
-            fakeDownloadLink.click();
-        }
+    var xml = Blockly.Xml.workspaceToDom(Code.workspace);
+    var board = Code.getStringParamFromUrl('board', '');
+    if (board && board !== 'none') xml.setAttribute('board', board);
+    Blockly.prompt(MSG['save_span'], 'my-cairo-project', function(fileName) {
+        if (!fileName) return;
+        Code.download(fileName + '.cairo', Blockly.Xml.domToPrettyText(xml), 'text/xml');
+        if (CairoEditor.typedCode() !== null)
+            Code.notify('plug', 'Your blocks are saved', 'The code you typed is not in this file. Save it with Export Code.');
     });
 };
 
 /**
- * Load blocks from local file.
+ * Lets the learner choose a .cairo file and opens it.
  */
 Code.loadXmlBlocklyFile = function() {
-    // Create event listener function
-    var parseInputXMLfile = function(e) {
-        var files = e.target.files;
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.id = 'select_file';
+    input.accept = '.cairo, .bduino, .xml';
+    input.style.display = 'none';
+    input.addEventListener('change', function() {
+        var file = input.files[0];
+        input.remove();
+        if (!file) return;
         var reader = new FileReader();
-        reader.onloadend = function() {
-            var success = false;
-            if (reader.result != null) {
-                Code.loadBlocksfromXml(reader.result);
-                success = true;
-            }
-            if (success) {
-                Code.workspace.render();
-            } else {
-                Blockly.alert(MSG['badXml'], callback);
-            }
-        };
-        reader.readAsText(files[0]);
-    };
-    // Create once invisible browse button with event listener, and click it
-    var selectFile = document.getElementById('select_file');
-    if (selectFile === null) {
-        var selectFileDom = document.createElement('INPUT');
-        selectFileDom.type = 'file';
-        selectFileDom.id = 'select_file';
-        selectFileDom.accept = '.cairo, .bduino, .xml';
-        selectFileDom.style.display = 'none';
-        document.body.appendChild(selectFileDom);
-        selectFile = document.getElementById('select_file');
-        selectFile.addEventListener('change', parseInputXMLfile, false);
-    }
+        reader.onload = function() { Code.loadBlocksfromXml(reader.result); };
+        reader.onerror = Code.showBadFile;
+        reader.readAsText(file);
+    });
+    var old = document.getElementById('select_file');      // left when the last choice was cancelled
+    if (old) old.remove();
+    document.body.appendChild(input);
+    input.click();
+};
 
-    selectFile.onclick = function destroyClickedElement(event) {
-        document.body.removeChild(event.target);
-    };
-
-    selectFile.click();
+/** Explains that a file is not a project. The learner's own blocks are still there. */
+Code.showBadFile = function() {
+    showCairoToast('error', 'This file could not be opened', 'It is damaged, or it is not a Cairo project. Nothing was changed.', 0);
 };
 
 /**
- * Parses the XML from its input to generate and replace the blocks in the
- * Blockly workspace.
- * @param {!string} defaultXml String of XML code for the blocks.
- * @return {!boolean} Indicates if the XML into blocks parse was successful.
+ * Opens a saved project: replaces the blocks in the workspace (asks first when
+ * there is something to lose), and chooses the board the project was made for.
+ * @param {!string} text The XML of a .cairo file.
  */
-Code.loadBlocksfromXml = function(defaultXml) {
-    var count = Code.workspace.getAllBlocks().length;
-    var xml = Blockly.Xml.textToDom(defaultXml);
-    if (count > 0) {
-        Blockly.confirm(MSG['loadXML_span'], function(confirm) {
-            if (confirm)
-                Code.workspace.clear();
-            Blockly.Xml.domToWorkspace(xml, Code.workspace);
-            return true;
-        });
-    } else {
-        Blockly.Xml.domToWorkspace(xml, Code.workspace);
-        return true;
+Code.loadBlocksfromXml = function(text) {
+    var xml;
+    try {
+        xml = Blockly.Xml.textToDom(text);
+        if (xml.nodeName.toLowerCase() !== 'xml') throw new Error('This is not a Blockly file');
+        // Try it in a workspace nobody sees, so a damaged file can't touch the learner's blocks.
+        var trial = new Blockly.Workspace();
+        Blockly.Events.disable();
+        try { Blockly.Xml.domToWorkspace(xml, trial); } finally { trial.dispose(); Blockly.Events.enable(); }
+    } catch (e) {
+        console.error(e);
+        return Code.showBadFile();
     }
+    var open = function() {
+        var board = xml.getAttribute('board');
+        Code.workspace.clear();                      // so changeBoard has no old blocks to move
+        if (board && board !== 'default' && profile[board] && board !== Code.getStringParamFromUrl('board', '')) Code.changeBoard(board);
+        Code.putBlocks(text);
+        CairoEditor.reset();
+    };
+    if (!Code.workspace.getAllBlocks().length && CairoEditor.typedCode() === null) return open();
+    CairoDialog.confirm({
+        title: 'Open this project?',
+        message: 'It replaces the program you have now.',
+        okText: 'Open',
+        danger: true
+    }, function(ok) { if (ok) open(); });
+};
+
+/**
+ * Replaces the blocks in the workspace. Returns false, with an empty workspace,
+ * when they can't be read. Warns when a pin had to change: a dropdown drops
+ * a choice that the selected board doesn't have.
+ */
+Code.putBlocks = function(text) {
+    try {
+        var xml = Blockly.Xml.textToDom(text);
+        // Give every block an id, so warnChangedPins can find it again.
+        Array.prototype.forEach.call(xml.querySelectorAll('block, shadow'), function(node) {
+            if (!node.getAttribute('id')) node.setAttribute('id', Blockly.utils.genUid());
+        });
+        Blockly.Xml.clearWorkspaceAndLoadFromXml(xml, Code.workspace);
+    } catch (e) {
+        console.error('The blocks could not be loaded:', e);
+        Code.workspace.clear();
+        Code.workspace.setResizesEnabled(true);      // the failed load left it off
+        return false;
+    }
+    Code.warnChangedPins(xml);
+    return true;
+};
+
+/** Compares the blocks with the XML they came from, and names the board when choices were lost. */
+Code.warnChangedPins = function(xml) {
+    var changed = 0;
+    Array.prototype.forEach.call(xml.getElementsByTagName('field'), function(node) {
+        var parent = node.parentNode;
+        var block = parent.getAttribute('id') && Code.workspace.getBlockById(parent.getAttribute('id'));
+        var field = block && block.getField(node.getAttribute('name'));
+        if (field instanceof Blockly.FieldDropdown && !(field instanceof Blockly.FieldVariable) &&
+            field.getValue() !== node.textContent) changed++;
+    });
+    if (!changed) return;
+    var board = profile['default'].description;
+    var message = (changed === 1 ? '1 block had a pin or a choice' : changed + ' blocks had pins or choices') +
+        ' that ' + (board ? 'the ' + board : 'this list') + " doesn't have, so " + (changed === 1 ? 'it' : 'they') + ' changed.\n' +
+        (board ? 'Look at the pins in your blocks before you upload.' : 'Choose your board with List Boards, then open your project again.');
+    var show = function() { showCairoToast('error', 'Check your pins', message, 0); };
+    ((window.CairoLoader && CairoLoader.done) || Promise.resolve()).then(show);
 };
 
 /**
@@ -1074,7 +1090,7 @@ Code.ResetWorkspace = function() {
             Blockly.getMainWorkspace().clear();
             Blockly.getMainWorkspace().trashcan.contents_ = [];
             Blockly.getMainWorkspace().trashcan.setLidOpen('false');
-            window.removeEventListener('unload', auto_save_and_restore_blocks, false);
+            CairoAutosave.stop();
             localStorage.clear();
             sessionStorage.clear();
             Code.renderContent();

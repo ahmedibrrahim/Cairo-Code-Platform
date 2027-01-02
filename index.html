@@ -765,13 +765,14 @@
 <script src="./@blockly/blocks_compressed.js"></script>
 <script src="./@blockly/closure/goog/base.js"></script>
 <!-- Blockly libraries for themes and renderers -->
-<script src="./@blockly/core/workspace_comment.js" async></script>
-<script src="./@blockly/core/workspace_comment_svg.js" async></script>
-<script src="./@blockly/core/workspace_comment_render_svg.js" async></script>
-<script src="./@blockly/core/renderers/minimalist/info.js" async></script>
-<script src="./@blockly/core/renderers/minimalist/constants.js" async></script>
-<script src="./@blockly/core/renderers/minimalist/drawer.js" async></script>
-<script src="./@blockly/core/renderers/minimalist/renderer.js" async></script>
+<!-- These build on each other: keep this order, and do not add "async". -->
+<script src="./@blockly/core/workspace_comment.js"></script>
+<script src="./@blockly/core/workspace_comment_svg.js"></script>
+<script src="./@blockly/core/workspace_comment_render_svg.js"></script>
+<script src="./@blockly/core/renderers/minimalist/info.js"></script>
+<script src="./@blockly/core/renderers/minimalist/constants.js"></script>
+<script src="./@blockly/core/renderers/minimalist/drawer.js"></script>
+<script src="./@blockly/core/renderers/minimalist/renderer.js"></script>
 <script src="./@blockly/core/theme/modern.js" async></script>
 <script src="./@blockly/core/theme/zelos.js" async></script>
 <!-- Blockly libraries of function, from different demos -->
@@ -800,6 +801,9 @@
 <script src="./js/renderingConstant.js"></script>
 <script src="./js/toolbox.js"></script>
 <script src="./js/cairo_dialog.js"></script>
+<!-- The Code panel (READ-ONLY / EDITING), and automatic saving -->
+<script src="./js/cairo_editor.js"></script>
+<script src="./js/cairo_autosave.js"></script>
 <script src="./js/cairo_help.js"></script>
 <script src="./js/cairo_download.js"></script>
 <script src="./js/cairo_welcome.js"></script>
@@ -864,7 +868,7 @@
         animatedScroll: true,
         enableBasicAutocompletion: true,
         enableSnippets: true,
-        enableLiveAutocompletion: true
+        enableLiveAutocompletion: false     // suggestions only with Ctrl+Space: while typing, Enter would accept one by accident
     });
     editor.find('needle', {
         backwards: false,

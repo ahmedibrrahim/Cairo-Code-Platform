@@ -84,6 +84,10 @@ A fully redesigned interface: branded theme, labelled toolbar, an illustrated bo
 
 Besides visits (countries, browsers, screen sizes, referring sites) it records these events: `verify-ok/<board>`, `verify-fail/<board>`, `upload-ok/<board>`, `upload-fail/<board>`, `agent-found`, `agent-missing`, `board-connected/<board>`, `serial-monitor`, `serial-plotter`, `help-open`, `download-agent`, and `load-time/<range>` (how long the playground took to open). Programs, file names and port names are never sent. The GoatCounter address is at the top of the file.
 
+### Automatic saving
+
+The program is saved in the browser after every change (`js/cairo_autosave.js`), so it is still there after a reload or a closed tab, with its board and any code typed in the Code panel. It stays on that computer and in that browser. To keep a project, or move it to another computer, use **Save as Cairo Code file**. **New project** and **Reset** remove the saved program.
+
 ### Loading screen
 
 While the editor's files download (it can take several seconds on a first visit), a loading screen in the Cairo style shows a progress bar based on the files loaded so far. It fades out as soon as the blocks workspace is ready. Everything is inside `index.html` (a style tag in the head and a small script at the top of the body), so it appears before any other file arrives.
@@ -178,7 +182,7 @@ All robot blocks live under **Cairo Robot Kit V1** in the toolbox. Each sub-cate
 | **LEDs** | Onboard LED · LEDs Module | Switch the onboard LED, or control a module's colour, state and intensity |
 | **Buzzer** | Beep · Play sound · Play note · Rest · Play tone · Start tone · Stop | Sounds, notes and ready-made tunes on the built-in buzzer (GPIO 9, fixed on the robot board) |
 | **Ultrasonic Sensor** | Distance | Read the distance to an object |
-| **LDR Sensor** | Light level | Read the light intensity around the robot |
+| **LDR Sensor** | Light level | Read the light around the robot, as a percentage or as the sensor's raw number (ports 1 to 3) |
 | **Time Control** | Delay | Wait for a number of milliseconds |
 | **Touch Display** | 9 blocks | Fill the background, set rotation, cursor, text size, font and colour, then print text (built on `TFT_eSPI`) |
 | **Serial Communication** | Start · Print · Print line · Data available · Read text / number / character | Send and read values over USB (same blocks as the Arduino and ESP32 boards) |
@@ -252,7 +256,7 @@ The toolbar has everything a learner needs, in the order they need it: **List Bo
 
 - **Verify Code** compiles the sketch and reports whether it is correct, without touching the robot.
 - **Upload** compiles and flashes the program to the board.
-- **Automatic board detection:** plug in a board and the playground selects its port, and for the Cairo Robot Kit, ESP32-S3 boards and original Arduinos the board too, with a small notice in the corner. Unplugging clears the port (and the board, if it was chosen automatically). You can still choose a different port or board by hand at any time. It starts by itself inside the app. On the website it starts as soon as anything reaches the agent (List COM Port, Verify, Upload, the monitor), and on later visits right when the page opens.
+- **Automatic board detection:** plug in a board and the playground selects its port, and for the Cairo Robot Kit, ESP32-S3 boards and original Arduinos the board too, with a small notice in the corner. If you already have blocks in the workspace and plug in a different board, it asks before it switches, because the pins are different. Unplugging clears the port and keeps the board. You can still choose a different port or board by hand at any time. It starts by itself inside the app. On the website it starts as soon as anything reaches the agent (List COM Port, Verify, Upload, the monitor), and on later visits right when the page opens.
 - **List COM Port** asks Cairo Code Agent which boards are connected, so learners never need to know what `/dev/cu.usbserial-0001` means. It names each port's board or USB chip, picks the port when there's only one board, and selects (or offers) the right board for the Cairo Robot Kit and other ESP32-S3 boards. **Upload** and **Serial Monitor** do this by themselves when no port is chosen yet.
 - **Live progress:** a progress bar under the code panel shows each step (finding libraries, compiling, writing to the board) with a percentage and the time so far, while the output panel fills in live. Tick **Detailed compilation** to see every compiler command.
 - **Status popups** say clearly whether a step succeeded or failed.
@@ -306,7 +310,7 @@ BlocklyDuino's interface is functional, but it was not made for young learners. 
 - **An illustrated board picker.** Boards are grouped by family, drawn in one illustration style, and come with a tidy Details table.
 - **Rounded, friendly blocks.** The modern Zelos block renderer, the Inter typeface, and a refreshed palette with legible white text on every block colour.
 - **Consistent robot colours.** Each robot sub-category shares one colour between its toolbox pill and its blocks.
-- **A code panel built for reading.** A dark theme tuned to the brand palette, with a single pill that holds the switch and its label (**READ-ONLY** or **EDITING**), so the control and its meaning can never drift apart.
+- **A code panel built for reading.** A dark theme tuned to the brand palette, with a single pill that holds the switch and its label (**READ-ONLY** or **EDITING**). In EDITING, learners can type their own code: Verify, Upload, Export and Copy use it, and block changes don't replace it.
 - **One identity everywhere.** Menus, modals, the settings panel, popups and the console all share the same shapes, spacing and colours, and the header carries a subtle geometric lattice inspired by Cairo's patterns.
 - **Friendly dialogs.** One Cairo dialog replaces the browser's pop-ups for Reset, New project, Save and Load. Reset is shown in red and starts on **Cancel**, so a stray Enter can't wipe anything.
 - **About & Help.** A Make Some Stuff page with getting-started steps, what's new, tips and credits.
@@ -356,6 +360,7 @@ Blocks and code generation work right away. To **Verify** and **Upload**, instal
 | `blocklyduino/media/boards/` | The board illustrations |
 | `js/cairo_dialog.js` · `js/cairo_help.js` | The Cairo dialogs and the About & Help content |
 | `js/buttons_functions.js` | Verify, upload, port list and serial monitor wiring |
+| `js/cairo_autosave.js` · `js/cairo_editor.js` | Automatic saving, and the Code panel's READ-ONLY / EDITING switch |
 | `js/cairo_agent.js` | Finds the Cairo Code Agent app on this computer |
 | `js/cairo_serial.js` | The serial monitor tools and the plotter |
 | `.github/workflows/pages.yml` | Publishes the playground to GitHub Pages (when you choose to) |

@@ -12,6 +12,14 @@
 - `Code.notify(kind, title, text)` shows a small message. `CairoDialog.confirm/alert/prompt` asks a question. Never use the browser's own `alert` or `confirm`.
 - Say what happened and what to do next, in short words. No error codes on their own.
 
+## The Code panel
+
+`js/cairo_editor.js` owns the text. Never call `editor.setValue` somewhere else.
+
+- **READ-ONLY** shows the code of the blocks.
+- **EDITING** lets the learner type. After the first typed change, that text is the program: Verify, Upload, Export Code and Copy use it, and block changes leave it alone. Switching back asks first.
+- A `.cairo` file holds only blocks, so saving one reminds the learner to export the typed code.
+
 ## Text and languages
 
 - Page text is the `MSG` object in `msg/UI_<lang>.js`. `Code.initLanguage` in `js/init.js` copies each key into the element with the same id.

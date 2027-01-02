@@ -102,14 +102,6 @@ Blockly.Msg.SERVO_READ_DEGREES_INPUT = "l'angle du servo-moteur";
 Blockly.Msg.SERVO_READ_DEGREES_TOOLTIP = "renvoie le nombre de degrés de la dernière rotation";
 Blockly.Msg.SERVO_READ_DEGREES_HELPURL = "http://www.arduino.cc/playground/ComponentLib/servo";
 
-//X-NUCLEO-IKS01A3 shield blocks: the X-NUCLEO-IKS01A3 is a motion MEMS and environmental sensor evaluation board system, for ST Nucleo boards.
-Blockly.Msg.X_NUCLEO_IKS01A3_Temp_Read_INPUT = "valeur de la température";
-Blockly.Msg.X_NUCLEO_IKS01A3_Temp_Read_TOOLTIP = "HTS221: capteur de la carte, renvoie la température en °Celsius";
-Blockly.Msg.X_NUCLEO_IKS01A3_Temp_Read_HELPURL = "onboard temperature sensor value";
-Blockly.Msg.X_NUCLEO_IKS01A3_Humidity_Read_INPUT = "pourcentage d'humidité";
-Blockly.Msg.X_NUCLEO_IKS01A3_Humidity_Read_TOOLTIP = "HTS221: capteur de la carte, renvoie l'humidité en %";
-Blockly.Msg.X_NUCLEO_IKS01A3_Humidity_Read_HELPURL = "https://www.st.com/en/ecosystems/x-nucleo-iks01a3.html";
-
 //DS18B20 sensors
 Blockly.Msg.DS18B20_TEXT1 = "un capteur DS18B20";
 Blockly.Msg.DS18B20_INPUT1 = "est présent sur la broche";

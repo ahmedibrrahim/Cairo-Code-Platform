@@ -132,10 +132,6 @@ function setOnOffLine() {
         document.getElementById('uploadButton').disabled = false;
         document.getElementById('serialConnectButton').disabled = false;
         document.getElementById('serialMenu').disabled = false;
-        // not same button if in Electron or browser, if local nodejs watches events
-        document.getElementById('wiringButton').onclick = "";
-        document.getElementById('factoryButton').onclick = "";
-        document.getElementById('htmlButton').onclick = "";
         //modifiy icons in menu button to be precise, if it's online or local file
         document.getElementById('newButton_span').innerHTML = '<i class="far fa-file"></i>';
         document.getElementById('loadXMLfakeButton_span').innerHTML = '<i class="far fa-folder-open"></i>';
@@ -147,10 +143,6 @@ function setOnOffLine() {
         document.getElementById('uploadButton').disabled = false;
         document.getElementById('serialConnectButton').disabled = false;
         document.getElementById('serialMenu').disabled = false;
-        // not same button if in Electron or browser, if web just webpages launched in browser
-        document.getElementById('wiringButton').onclick = "parent.open('tools/hackcable/index.html')";
-        document.getElementById('factoryButton').onclick = "Code.BlockFactory()')";
-        document.getElementById('htmlButton').onclick = "parent.open('tools/html/html_factory.html')";
         //modifiy icons in menu button to be precise, if it's online or local file
         document.getElementById('newButton_span').innerHTML = '<i class="far fa-file"></i>';
         document.getElementById('loadXMLfakeButton_span').innerHTML = '<i class="fas fa-file-upload"></i>';

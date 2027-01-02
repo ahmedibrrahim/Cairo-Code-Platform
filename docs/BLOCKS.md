@@ -33,11 +33,35 @@ Everything the learner drops becomes `loop()`. Code for other places goes in the
 
 Shared keys: `cairo_lib` (include) and `cairo_init` (`Cairo.begin();`) for kit blocks. Use `MSSGen.serial()` for `Serial.begin(115200)`, `MSSGen.pinMode(pin, mode)` for pins and `ensureTftSetup()` for the display.
 
-## Loop variables
+## Types of values
 
-C++ needs a type for every variable. `Blockly.Arduino.loops.typeOf(block)` in `blocklyduino/arduino/blockly/loops.js` works it out from the plugged-in block: `int`, `long` (an Uno `int` stops at 32767), `float`, `bool` or `String`. A new value block that gives a `float` or a `long` must be added to `BLOCK_TYPES` there, or loops will keep its value in an `int`.
+C++ needs a type for every variable. `Blockly.Arduino.loops.typeOf(block)` in `blocklyduino/arduino/blockly/loops.js` works it out from the plugged-in block: `int`, `long` (an Uno `int` stops at 32767), `float`, `bool`, `String` or a list such as `List<int>`. A new value block that gives a `float` or a `long` must be added to `BLOCK_TYPES` there, or loops will keep its value in an `int`.
 
-A loop counter without a type (the default `i`) exists only inside its loop. A learner's own typed variable is used directly when its type can hold the values.
+A loop counter without a type (the default `i`) exists only inside its loop, unless another block uses it too: then `Blockly.Arduino.init` declares it, with a type from `loops.typeOfUntyped`. A learner's own typed variable is used directly when its type can hold the values.
+
+`Blockly.Arduino.logic.valueAs(block, input, type, order)` in `logic.js` reads an input as a given type: it turns numbers into text when needed, and an empty input or the `null` block becomes `0`, `false` or `""`.
+
+In Math, `sin`, `cos` and `tan` take degrees. `%` works only on whole numbers, so `Blockly.Arduino.MathArduino.remainder` uses `fmod` for decimals. An empty divisor is 1, because dividing by zero restarts an ESP32.
+
+In Text, letters count from 1 (`oneBasedIndex` in `js/init.js`), and C++ from 0. Plain text in quotes has no methods: use `Blockly.Arduino.texts.object` to get a `String`, or `texts.argument` for a helper function. Arduino's `toUpperCase()`, `trim()` and `replace()` change the text and return nothing, so the blocks call a helper that returns a copy.
+
+In Colour, a colour is a text like `"#ff8000"`, so it can be printed, compared, blended and kept in a list. No block takes a colour as an input: the display and colour LED blocks have their own colour field.
+
+In Functions, `Blockly.Arduino.procedures.updateTypes` works out the type of every input and of the result: an input from the values in the calls and the blocks that use it, the result from the "return" blocks. Inside a function, `loops.typeOfVariable` finds the input before a variable with the same name. An input is a copy, so changing it inside the function does not change the learner's variable or list. A function with a result always returns something, because a C++ function that forgets to crashes an ESP32.
+
+Learners choose names freely. Names that Arduino, the ESP32 core or the kit already use are in `addReservedWords` in `generators/arduino_generator.js`, and get a number behind them (`init2`). Add the global names of a new library there.
+
+C++ has no list that can grow, so `lists.js` adds its own `List` struct to a program that uses lists, with only the functions that the program needs (`Blockly.Arduino.lists.use('find')` adds one). Things to know:
+
+- A list variable has no type in Blockly. `loops.typeOfUntyped` works out `List<int>`, `List<String>`... from every block that uses the variable. One text in a list of numbers makes it a list of text.
+- Use `lists.valueAs` (or `logic.valueAs` with a list type) to read a list input. It converts the items when needed, and turns one value into a list of one item.
+- Places count from 1, and -1 is the last item. Getting an item that is not there gives `0` or `""`. Setting one after the end makes the list longer. "Find" gives 0 when there is nothing.
+- An item or a variable fits everywhere, so `lists.typeInPlace` changes text to a number (`.toFloat()`) when it is plugged into a number input.
+- `set a to b` copies the list. Changing one does not change the other.
+- When the memory is full, the list stops growing and the program goes on. Everything runs in `loop()`, so a program that only adds items does reach that point.
+- "For each item" and the Math block "... of list" use a plain array for "create list with", which is smaller. In all other cases they use the `List`.
+
+`controls_switch` writes a C++ `switch` only when every case is a different whole number. Text, decimals, variables, and a "break out of loop" inside a case need `if` / `else if`, which does the same.
 
 ## One block, several boards
 

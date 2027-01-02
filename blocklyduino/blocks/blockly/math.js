@@ -86,7 +86,7 @@ Blockly.Blocks['math_trig'] = {
                     "check": "Number"
                 }
             ],
-            "output": "float",
+            "output": ["Number", "int", "float"],
             "style": "math_blocks",
             "helpUrl": Blockly.Msg.MATH_TRIG_HELPURL
         });
@@ -122,7 +122,7 @@ Blockly.Blocks['math_constant'] = {
                     ['sqrt(\u00bd)', 'SQRT1_2']
                 ]
             }],
-            "output": "float",
+            "output": ["Number", "int", "float"],
             "style": "math_blocks",
             "tooltip": Blockly.Msg.MATH_CONSTANT_TOOLTIP,
             "helpUrl": Blockly.Msg.MATH_CONSTANT_HELPURL
@@ -280,10 +280,18 @@ Blockly.Blocks['math_random_int'] = {
                 }
             ],
             "inputsInline": true,
-            "output": "int",
+            "output": ["Number", "int", "float"],
             "style": "math_blocks",
             "tooltip": Blockly.Msg.MATH_RANDOM_INT_TOOLTIP,
             "helpUrl": Blockly.Msg.MATH_RANDOM_INT_HELPURL
         });
     }
+};
+
+/**
+ * "... of list" always gives one number here. In Blockly "modes of list" gives
+ * a list, which C++ cannot return. 'Array' stays, so older projects still load.
+ */
+Blockly.Constants.Math.LIST_MODES_MUTATOR_MIXIN.updateType_ = function (newOp) {
+    this.outputConnection.setCheck(newOp == 'MODE' ? ['Number', 'Array'] : 'Number');
 };

@@ -4,45 +4,38 @@ Found while studying the code on 27 December 2026 (commit 9c51008). Remove an en
 
 **Checked** means it was seen happening: the page in Chrome 159, or the generated code in the real compilers (ESP32 core 2.0.16, AVR GCC 7.3). **Read** means found by reading the code only. No real board was used.
 
-## Fix before a public release
+All standard, `cairo_*`, display and `mss_*` blocks compiled on their boards.
 
-1. **Work is lost on reload (Checked).** Blocks are kept across a reload only by an `unload` handler (`js/init.js`). [Chrome stopped running `unload`](https://developer.chrome.com/docs/web-platform/deprecating-unload) for all pages in version 155. Even where it runs, `sessionStorage` is lost when the tab closes. Fix: save to `localStorage` on workspace changes and on `visibilitychange`, then offer to restore.
-2. **Many standard blocks do not work on any board (Checked).** See the table below.
-3. **A double quote in a text block breaks the program (Checked).** `quote_` in `generators/arduino_generator.js` escapes `'` and `$` but not `"`.
-4. **The Code panel's EDITING mode does nothing useful (Checked).** Verify, Upload and Save as .ino generate from the blocks again, so typed changes are ignored, and the next block change removes them.
+## Still open
 
-### Standard blocks that fail
-
-| Category | Generator throws an error | Code does not compile |
-| --- | --- | --- |
-| Logic | | `logic_null`, `controls_switch` (writes `switch (int i)`), `logic_ternary` when empty |
-| Math | `math_round`, `math_on_list`, `math_constrain` | |
-| Text | `text_length`, `text_charAt`, `text_getSubstring` | `text_isEmpty`, `text_changeCase`, `text_trim`, `text_count`, `text_replace`, `text_print`, `text_prompt_ext`; `text_join` when empty or joining two plain texts; `text_append` and `text_indexOf` as they come from the toolbox (their variable is not declared) |
-| Lists | `lists_getIndex`, `lists_setIndex`, `lists_getSublist`, `lists_sort`, `lists_reverse` | `lists_create_with`, `lists_repeat`, `lists_length`, `lists_isEmpty`, `lists_indexOf`, `lists_split` |
-| Colour | | `colour_random`; `colour_rgb` and `colour_blend` on ESP32 boards |
-
-When a generator throws, the Code panel stops updating, and Verify and Upload stop before they start, with no message (Read: `Code.runJob` generates the code without a `try`).
-
-The cause is the same nearly everywhere: these generators still write JavaScript (`[]`, `var`, `.length`, `function`, `window.alert`), or were never written. `math_change` has a generator with the same fault but is not in the toolbox. The whole Lists category fails, so hiding it until it is rewritten is the quickest safe step. The one exception: "create list with" works inside "for each item in list", because the loop writes the array itself.
-
-A broken block also breaks the block it is plugged into, for example an empty `logic_ternary` inside a loop.
-
-All `cairo_*`, display and `mss_*` blocks compiled on their boards.
-
-## Smaller problems
-
-5. **User functions only use `int` (Checked).** A function that returns 2.5 is written `int twice(int x) { return 2.5; }`, so it gives 2.
-6. **The Serial Monitor cannot send (Read).** The serial read blocks say it can.
-7. **Declining "replace blocks?" when loading a file still adds the file's blocks (Read).** `Code.loadBlocksfromXml`.
-8. **`?url=` does nothing (Read).** The download is commented out in `js/init.js`.
-9. **`delay_function` starts at 0 ms (Checked)**, so a new delay block does not wait.
-10. **The LDR block's "Lux" choice returns the raw 0 to 4095 reading, not lux (Read).**
-11. **The LDR block offers port 4 (Read).** Its signal pin is GPIO 38, which has no analog input on the ESP32-S3, so it cannot measure light there.
-12. **Duplicate ids in `index.html` (Checked):** `launchWebServer`, `papyrusConnect`, `registerToOrchestrator`, `blynkConnect`, and their `_span` ids. `getElementById` finds only the first.
-13. **`papyrusConnect_span_menu` shows the wrong message (Read)**, `loadXMLfakeButton_span`, in `js/init.js`.
-14. **Safari help names an old menu item (Read).** `js/cairo_agent.js` says "Open Cairo Coding Playground"; the app says "Open Offline Cairo Coding Playground".
-15. **Two console errors at start (Checked)** from the old Blockly "minimalist" renderer files. The page still works.
+1. **The Serial Monitor cannot send (Read).** The serial read blocks say it can, and the Text blocks "prompt for text / number" wait for an answer that can only come from another serial monitor. The agent needs it too (see `AGENT_INTEGRATION.md`).
+2. **Changing "rendering" or "font choice" in the settings does nothing (Checked).** They submit a form, and `form-action 'none'` in the page's CSP blocks it. Adding `?renderer=` to the address by hand works.
+3. **Duplicate ids in `index.html` (Checked):** `launchWebServer`, `papyrusConnect`, `registerToOrchestrator`, `blynkConnect`, and their `_span` ids. `getElementById` finds only the first.
+4. **`papyrusConnect_span_menu` shows the wrong message (Read)**, `loadXMLfakeButton_span`, in `js/init.js`.
+5. **The LDR block cannot give lux.** That needs the sensor module's circuit and a light meter to calibrate it. The block gives a percentage or the raw number.
 
 ## Files that look unused
 
-`tools/`, `TclHTTPD/`, `debug.log`, `sync.ffs_db`, `blocklyduino/blocks/matrix_block.js` and the X-NUCLEO files. Check before deleting.
+`js/lib/`, `blocklyduino/blocks/blocks_colors.js`, `blocklyduino/toolbox/toolbox_blocklyduino.js`, `blocklyduino/toolbox/blocklyduino.xml`, `examples/` and the `.DS_Store` files. Check before deleting.
+
+## Fixed for the first pilot
+
+On 2 January 2027, seen working in Chrome. No real board was used.
+
+| Problem | Now |
+| --- | --- |
+| Work was lost on reload | Saved in the browser after every change, and brought back (`js/cairo_autosave.js`) |
+| EDITING mode did nothing useful | The typed code is verified, uploaded, exported and kept (`js/cairo_editor.js`) |
+| While typing code, Enter could paste an unwanted suggestion | Suggestions open only with Ctrl+Space |
+| Unplugging a board changed the pins in the blocks (pin 7 became 0) | The board stays selected |
+| Plugging in another board changed the pins without asking | It asks when there are blocks in the workspace |
+| Opening a project before choosing its board changed its pins | `.cairo` files hold their board. For older files, and when a board is changed, a message says that pins changed |
+| A damaged file gave no message, and "Cancel" still added the file's blocks | The file is tried first, and Cancel changes nothing |
+| Copy code copied only the lines on the screen | It copies all of them |
+| A failing block stopped Verify and Upload with no message | A message says what to do |
+| The browser's Back button could change the board but not the blocks | Changing the board no longer adds a history entry |
+| LDR: "Lux" was the raw number, and port 4 can't measure light | The choice is called "Raw value (0 to 4095)", and port 4 is gone |
+| A new delay block waited 0 ms | It starts at 1000 ms |
+| Console errors at start | The comment and "minimalist" files load in order |
+| The Safari help named an old menu item | It names the right one |
+| `?url=` did nothing | The dead code is gone |

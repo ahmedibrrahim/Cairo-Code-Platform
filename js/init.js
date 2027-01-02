@@ -19,42 +19,33 @@ if (Code.AVAILABLE_LANGUAGES.indexOf(Code.LANG) === -1) {
 }
 
 /**
- * Load blocks saved in session/local storage.
- * @param {string} defaultXml Text representation of default blocks.
+ * The Arduino code of the blocks, or null when a block's generator fails.
  */
-Code.loadBlocks = function(defaultXml) {
+Code.generateCode = function() {
     try {
-        var loadOnce = window.sessionStorage.loadOnceBlocks;
+        return Blockly.Arduino.workspaceToCode(Code.workspace);
     } catch (e) {
-        // Firefox sometimes throws a SecurityError when accessing sessionStorage.
-        // Restarting Firefox fixes this, so it looks like a bug.
-        var loadOnce = null;
-    }
-    if (loadOnce) {
-        // Language switching stores the blocks during the reload.
-        delete window.sessionStorage.loadOnceBlocks;
-        var xml = Blockly.Xml.textToDom(loadOnce);
-        Blockly.Xml.domToWorkspace(xml, Code.workspace);
-    } else if (defaultXml) {
-        // Load the editor with default starting blocks.
-        var xml = Blockly.Xml.textToDom(defaultXml);
-        Blockly.Xml.domToWorkspace(xml, Code.workspace);
+        console.error('The blocks could not be turned into code:', e);
+        return null;
     }
 };
 
 /**
- * Populate the currently selected pane with content generated from the blocks.
+ * Shows the code of the blocks in the Code panel. Runs after every workspace change.
  */
-Code.renderContent = function() {
-    var codePeakPre = document.getElementById('content_code');
-    var generatedCode = Blockly.Arduino.workspaceToCode(Code.workspace);
-    editor.setValue(generatedCode, 1);
+Code.renderContent = function(event) {
+    if (event && event.type === Blockly.Events.UI) return;      // a click or a selection changes no code
+    var code = Code.generateCode();
+    CairoEditor.show(code !== null ? code :
+        '// One of your blocks has a problem, so there is no code to show.\n// Undo your last change, or remove the block you added last.\n');
 };
 
 /**
  * Initialize Blockly.  Called on page load.
  */
 Code.init = function() {
+    // The saved program opens with the board it was made for.
+    CairoAutosave.useSavedBoard();
     // board menu as  URL choice
     Code.setBoard();
     Code.initLanguage();
@@ -163,35 +154,9 @@ Code.init = function() {
 
     Code.workspace.configureContextMenu = configureContextualMenu.bind(Code.workspace);
     Code.buildControlPanelForToolbox();
-    // load blocks stored in session or passed by url
-    var urlFile = Code.getStringParamFromUrl('url', '');
-    var loadOnce = null;
-    try {
-        loadOnce = window.localStorage.loadOnceBlocks;
-    } catch (e) {
-        // Firefox sometimes throws a SecurityError when accessing
-        // localStorage.
-        // Restarting Firefox fixes this, so it looks like a bug.
-    }
-    if (urlFile) {
-        if (loadOnce !== null) {
-            if (!confirm(MSG['xmlLoad'])) {
-                Code.loadBlocks();
-            }
-        }
-        // $.get( urlFile, function( data ) {
-        // Code.loadBlocks(data );
-        // }, 'text');
-    } else {
-        Code.loadBlocks();
-    }
-
-    // Code.loadBlocks('');
-    // Hook a save function onto unload.
-    window.addEventListener('unload', auto_save_and_restore_blocks, false);
-    if ('BlocklyStorage' in window) {
-        BlocklyStorage.backupOnUnload(Code.workspace);
-    }
+    // Bring back the last program, then keep saving it (js/cairo_autosave.js).
+    CairoEditor.init();
+    CairoAutosave.restore();
     onresize();
     Blockly.svgResize(Code.workspace);
 
@@ -278,6 +243,7 @@ Code.init = function() {
 
     Code.renderContent();
     Code.workspace.addChangeListener(Code.renderContent);
+    CairoAutosave.start();
 };
 
 /**

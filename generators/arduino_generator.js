@@ -35,6 +35,22 @@ Blockly.Arduino.addReservedWords(
         // http://arduino.cc/en/Reference/HomePage
         'setup,loop,if,else,for,switch,case,while,do,break,continue,return,goto,define,include,HIGH,LOW,INPUT,OUTPUT,INPUT_PULLUP,true,false,interger, constants,floating,point,void,bookean,char,unsigned,byte,int,word,long,float,double,string,String,array,static, volatile,const,sizeof,pinMode,digitalWrite,digitalRead,analogReference,analogRead,analogWrite,tone,noTone,shiftOut,shitIn,pulseIn,millis,micros,delay,delayMicroseconds,min,max,abs,constrain,map,pow,sqrt,sin,cos,tan,randomSeed,random,lowByte,highByte,bitRead,bitWrite,bitSet,bitClear,bit,attachInterrupt,detachInterrupt,interrupts,noInterrupts');
 
+// Names that Arduino, the ESP32 core or the kit already use. A variable or a function
+// with such a name does not compile, or replaces the one that Arduino needs (init, yield).
+Blockly.Arduino.addReservedWords(
+        '_BV,A0,A1,A2,A3,A4,A5,A6,A7,abort,access,alarm,and,asm,atof,atoi,auto,B0,B1,B10,B100,B101,B11,B110,' +
+        'B111,BIN,bool,boolean,Cairo,catch,ceil,CHANGE,class,cli,clock,close,constexpr,dacWrite,DEC,DEFAULT,' +
+        'degrees,delete,disableCore0WDT,div,dup,enum,environ,EOF,erf,errno,ESP,exit,exp,export,extern,' +
+        'EXTERNAL,F,fabs,FALLING,floor,fmod,free,friend,gamma,hallRead,HEX,hypot,index,init,initVariant,' +
+        'inline,IRAM_ATTR,isAlpha,isDigit,isinf,isnan,isSpace,isUpperCase,itoa,j0,j1,jn,kill,LED_BUILTIN,' +
+        'ledcWrite,link,log,log10,log2,ltoa,main,makeWord,malloc,memcpy,namespace,new,nice,not,NULL,nullptr,' +
+        'OCT,ONBOARD_LED,open,operator,optarg,or,pause,PI,PINB,pipe,PORTB,private,psramInit,public,radians,' +
+        'rand,read,register,remove,rename,RISING,round,RX,SCL,SDA,sei,select,Serial,serialEvent,Servo,' +
+        'setCpuFrequencyMhz,short,signal,signbit,signed,size_t,sleep,SP,SPI,sq,square,SREG,stdin,strlen,' +
+        'struct,system,T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,TCNT1,temperatureRead,template,tft,this,throw,time,' +
+        'tmpfile,touchRead,truncate,try,TWO_PI,TX,typedef,typename,uint8_t,union,unlink,using,utoa,virtual,' +
+        'wchar_t,Wire,write,xor,y0,y1,yield,yn');
+
 /**
  * Order of operation ENUMs.
  *
@@ -109,6 +125,8 @@ Blockly.Arduino.init = function (workspace) {
     Blockly.Arduino.functionNames_ = Object.create(null);
     // Create a dictionary of setups to be printed in the setup() function
     Blockly.Arduino.setups_ = Object.create(null);
+    // Create a dictionary of the functions that the lists in this program need
+    Blockly.Arduino.lists.used_ = Object.create(null);
 
     if (!Blockly.Arduino.variableDB_) {
         Blockly.Arduino.variableDB_ =
@@ -121,7 +139,6 @@ Blockly.Arduino.init = function (workspace) {
     Blockly.Arduino.definitions_['variables'] = "";
 
     // Declare every variable that has a type, with the same name the blocks use.
-    // Loop counters have no type: the loop declares them.
     var allTypes = Code.workspace.getVariableTypes();
     for (var i = 0; i < allTypes.length; i++) {
         // get all variable for one of this type
@@ -132,6 +149,37 @@ Blockly.Arduino.init = function (workspace) {
             Blockly.Arduino.definitions_['variables'] += allTypes[i] + ' ' + defvars.join(', ') + ';\n';
         }
     }
+    // Variables without a type, like the default "i" of a loop. The loop makes
+    // its own, so only the ones that are used somewhere else are declared here.
+    Blockly.Arduino.untypedVariables_ = Object.create(null);
+    var nameOf = function (variable) {
+        return Blockly.Arduino.variableDB_.getName(variable.getId(), Blockly.Variables.NAME_TYPE);
+    };
+    var untyped = Code.workspace.getVariablesOfType('');
+    Blockly.Arduino.procedures.types_ = Object.create(null);
+    // One variable or function can get its type from another, so repeat until nothing changes.
+    for (var round = 0, before = null; round < untyped.length * 2 + 5; round++) {
+        var types = untyped.map(Blockly.Arduino.loops.typeOfUntyped).join() +
+                Blockly.Arduino.procedures.updateTypes(Code.workspace);
+        if (types == before) {
+            break;
+        }
+        before = types;
+    }
+    untyped.forEach(function (variable) {
+        var type = Blockly.Arduino.untypedVariables_[variable.getId()];
+        type = type && Blockly.Arduino.lists.known(type);
+        Blockly.Arduino.untypedVariables_[variable.getId()] = type;
+        var twin = Code.workspace.getAllVariables().filter(function (other) {
+            return other.type && nameOf(other) == nameOf(variable);
+        })[0];
+        if (type && twin) {
+            // A variable with this name is declared already.
+            Blockly.Arduino.untypedVariables_[variable.getId()] = twin.type;
+        } else if (type) {
+            Blockly.Arduino.definitions_['variables'] += type + ' ' + nameOf(variable) + ';\n';
+        }
+    });
 };
 
 /**
@@ -145,6 +193,17 @@ Blockly.Arduino.finish = function (code) {
         variables = [],
         functions = [],
         BLOCK_GLOBALS_ARRAY_SIZE = [];
+    // A program with a list needs the List struct, before the variables that use it.
+    var needsList = /\bList</.test(code) || [Blockly.Arduino.definitions_, Blockly.Arduino.codeFunctions_,
+        Blockly.Arduino.userFunctions_, Blockly.Arduino.setups_].some(function (parts) {
+        return Object.keys(parts).some(function (key) {
+            return /\bList</.test(parts[key]);
+        });
+    });
+    if (needsList) {
+        Blockly.Arduino.includes_['list'] = '#include <new>';
+        definitions.push(Blockly.Arduino.lists.getStruct());
+    }
     for (var name in Blockly.Arduino.includes_) {
         includes.push(Blockly.Arduino.includes_[name]);
     }
@@ -205,7 +264,8 @@ Blockly.Arduino.finish = function (code) {
  * @return {string} Legal line of code.
  */
 Blockly.Arduino.scrubNakedValue = function (line) {
-    return line + ';\n';
+    // C++ reads "String(x);" as a new variable x, so put brackets around it.
+    return line.replace(/^((?:\/\/.*\n)*)((?:String|List<[\w<>]+>)\(\w+(?:\(.*\))?\))$/, '$1($2)') + ';\n';
 };
 
 /**
@@ -215,11 +275,9 @@ Blockly.Arduino.scrubNakedValue = function (line) {
  * @private
  */
 Blockly.Arduino.quote_ = function (string) {
-    // TODO: This is a quick hack.  Replace with goog.string.quote
     string = string.replace(/\\/g, '\\\\')
-            .replace(/\n/g, '\\\n')
-            .replace(/\$/g, '\\$')
-            .replace(/'/g, '\\\'');
+            .replace(/"/g, '\\"')
+            .replace(/\n/g, '\\n');
     return '\"' + string + '\"';
 };
 
