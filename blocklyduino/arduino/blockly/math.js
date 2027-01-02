@@ -188,23 +188,24 @@ Blockly.Arduino['math_modulo'] = function (block) {
 };
 
 Blockly.Arduino['math_random_int'] = function (block) {
-    // Random integer between [X] and [Y].
+    // Random integer between [X] and [Y], both included.
     var argument0 = Blockly.Arduino.valueToCode(block, 'FROM',
             Blockly.Arduino.ORDER_COMMA) || '0';
     var argument1 = Blockly.Arduino.valueToCode(block, 'TO',
             Blockly.Arduino.ORDER_COMMA) || '0';
     var functionName = Blockly.Arduino.provideFunction_(
             'mathRandomInt',
-            ['function ' + Blockly.Arduino.FUNCTION_NAME_PLACEHOLDER_ +
-                        '(a, b) {',
+            ['long ' + Blockly.Arduino.FUNCTION_NAME_PLACEHOLDER_ +
+                        '(long a, long b) {',
                 '  if (a > b) {',
                 '    // Swap a and b to ensure a is smaller.',
-                '    var c = a;',
+                '    long c = a;',
                 '    a = b;',
                 '    b = c;',
                 '  }',
-                '  return random(a, b);',
+                '  // random() never returns its second number, so add 1.',
+                '  return random(a, b + 1);',
                 '}']);
     var code = functionName + '(' + argument0 + ', ' + argument1 + ')';
-    return [code, Blockly.Arduino.ORDER_FUNCTION_CALL];
+    return [code, Blockly.Arduino.ORDER_ATOMIC];
 };

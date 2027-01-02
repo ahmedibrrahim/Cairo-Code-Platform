@@ -18,7 +18,7 @@ Found while studying the code on 27 December 2026 (commit 9c51008). Remove an en
 | --- | --- | --- |
 | Logic | | `logic_null`, `controls_switch` (writes `switch (int i)`), `logic_ternary` when empty |
 | Loops | | `controls_forEach` |
-| Math | `math_round`, `math_on_list`, `math_constrain` | `math_random_int` |
+| Math | `math_round`, `math_on_list`, `math_constrain` | |
 | Text | `text_length`, `text_charAt`, `text_getSubstring` | `text_isEmpty`, `text_changeCase`, `text_trim`, `text_count`, `text_replace`, `text_print`, `text_prompt_ext`; `text_join` when empty or joining two plain texts; `text_append` and `text_indexOf` as they come from the toolbox (their variable is not declared) |
 | Lists | `lists_getIndex`, `lists_setIndex`, `lists_getSublist`, `lists_sort`, `lists_reverse` | `lists_create_with`, `lists_repeat`, `lists_length`, `lists_isEmpty`, `lists_indexOf`, `lists_split` |
 | Colour | | `colour_random`; `colour_rgb` and `colour_blend` on ESP32 boards |
