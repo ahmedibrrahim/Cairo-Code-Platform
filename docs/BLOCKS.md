@@ -103,7 +103,7 @@ For an input with a ready-made value, use `blockxml` with a `<shadow>` block, as
 
 1. Definition, generator and toolbox entry, in every board toolbox where it makes sense.
 2. New file? Add its `<script>` in `index.html`, definitions before generators.
-3. Colour: use `MSS.C` or `CAIRO_COLOURS`, and the same colour on the toolbox category.
+3. Colour: use `MSS.C` or `CAIRO_COLOURS`, and the same colour on the toolbox category. To let the learner pick a colour, use `mssColourField('#rrggbb')`, not `Blockly.FieldColour`: that one paints the whole block.
 4. New Arduino library? Add it to `libraries/` in the agent repo. An agent already installed does not have it, so the block only works after an agent release.
 5. Give every empty input a fallback that is valid C++ (`'0'`, `'""'`).
 6. Generate **and compile** it for each board, on its own and inside another block. Generated JavaScript syntax looks fine in the Code panel and fails only in the compiler.

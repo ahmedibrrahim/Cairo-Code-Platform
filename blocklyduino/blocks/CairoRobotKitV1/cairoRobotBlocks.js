@@ -184,13 +184,14 @@ Blockly.Blocks['delay_function'] = {
 
 // ------------------------------------------------ Touch Display Blocks (TFT_eSPI) ------------------------------------------------
 const DISPLAY_BLOCK_COLOUR = CAIRO_COLOURS.display;
+// Colours are picked with mssColourField (blocks/mss/mss_blocks.js), so the blocks keep the category colour.
 
 // 1. Background Fill with Visual Color Picker
 Blockly.Blocks['set_background_fill'] = {
     init: function() {
         this.appendDummyInput()
             .appendField("Set Background Color Fill ")
-            .appendField(new Blockly.FieldColour("#000000"), "COLOR");
+            .appendField(mssColourField("#000000"), "COLOR");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
         this.setColour(DISPLAY_BLOCK_COLOUR);
@@ -203,7 +204,7 @@ Blockly.Blocks['update_background_fill'] = {
     init: function() {
         this.appendDummyInput()
             .appendField("Update Background Color Fill")
-            .appendField(new Blockly.FieldColour("#000000"), "COLOR");
+            .appendField(mssColourField("#000000"), "COLOR");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
         this.setColour(DISPLAY_BLOCK_COLOUR);
@@ -298,9 +299,9 @@ Blockly.Blocks['set_text_color'] = {
     init: function() {
         this.appendDummyInput()
             .appendField("Set Display Text Color")
-            .appendField(new Blockly.FieldColour("#FFFFFF"), "FG_COLOR")
+            .appendField(mssColourField("#FFFFFF"), "FG_COLOR")
             .appendField("Background")
-            .appendField(new Blockly.FieldColour("#000000"), "BG_COLOR")
+            .appendField(mssColourField("#000000"), "BG_COLOR")
             .appendField("Transparent BG")
             .appendField(new Blockly.FieldCheckbox("TRUE"), "TRANSPARENT_BG");
         this.setPreviousStatement(true, null);
